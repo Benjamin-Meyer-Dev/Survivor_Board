@@ -1,6 +1,6 @@
 {
   "$comment": "Written by .github/workflows/refresh-odds.yml. Never edit by hand - your change will be overwritten on the next run. Line keys are \"<week>|<team>\", so a market line is found for any team, not just the two the plan names. Same keys in `results`, which is W/L and is what the board marks a locked pick from, and in `scores`, which is the signed margin and is what the rating fit in form.json learns from.",
-  "updatedAt": "2026-11-28T14:01:00Z",
+  "updatedAt": "2026-11-29T14:01:09Z",
   "currentWeek": 13,
   "lines": {
     "1|South Carolina": {
@@ -8625,7 +8625,44 @@
     "13|Texas A&M": "L",
     "13|Texas": "W",
     "13|Utah": "W",
-    "13|West Virginia": "L"
+    "13|West Virginia": "L",
+    "13|Kentucky": "W",
+    "13|Ohio State": "W",
+    "13|Michigan": "L",
+    "13|Northwestern": "W",
+    "13|Illinois": "L",
+    "13|Arkansas": "L",
+    "13|LSU": "W",
+    "13|Colorado": "W",
+    "13|UCF": "L",
+    "13|Iowa State": "W",
+    "13|Kansas State": "L",
+    "13|South Carolina": "L",
+    "13|Maryland": "L",
+    "13|Penn State": "W",
+    "13|BYU": "W",
+    "13|Cincinnati": "L",
+    "13|UCLA": "L",
+    "13|USC": "W",
+    "13|Georgia": "W",
+    "13|Rutgers": "L",
+    "13|Michigan State": "W",
+    "13|Missouri": "L",
+    "13|Oklahoma": "W",
+    "13|Oklahoma State": "W",
+    "13|Kansas": "L",
+    "13|Vanderbilt": "L",
+    "13|Tennessee": "W",
+    "13|Indiana": "W",
+    "13|Purdue": "L",
+    "13|Oregon": "L",
+    "13|Washington": "W",
+    "13|Alabama": "L",
+    "13|Auburn": "W",
+    "13|Arizona": "W",
+    "13|Arizona State": "L",
+    "13|Houston": "W",
+    "13|Baylor": "L"
   },
   "scores": {
     "1|Rutgers": -16,
@@ -9172,574 +9209,57 @@
     "13|Texas A&M": -10,
     "13|Texas": 10,
     "13|Utah": 24,
-    "13|West Virginia": -24
+    "13|West Virginia": -24,
+    "13|Kentucky": 3,
+    "13|Ohio State": 45,
+    "13|Michigan": -45,
+    "13|Northwestern": 14,
+    "13|Illinois": -14,
+    "13|Arkansas": -15,
+    "13|LSU": 15,
+    "13|Colorado": 19,
+    "13|UCF": -19,
+    "13|Iowa State": 18,
+    "13|Kansas State": -18,
+    "13|South Carolina": -4,
+    "13|Maryland": -1,
+    "13|Penn State": 1,
+    "13|BYU": 32,
+    "13|Cincinnati": -32,
+    "13|UCLA": -35,
+    "13|USC": 35,
+    "13|Georgia": 63,
+    "13|Rutgers": -4,
+    "13|Michigan State": 4,
+    "13|Missouri": -3,
+    "13|Oklahoma": 3,
+    "13|Oklahoma State": 2,
+    "13|Kansas": -2,
+    "13|Vanderbilt": -14,
+    "13|Tennessee": 14,
+    "13|Indiana": 27,
+    "13|Purdue": -27,
+    "13|Oregon": -6,
+    "13|Washington": 6,
+    "13|Alabama": -7,
+    "13|Auburn": 7,
+    "13|Arizona": 21,
+    "13|Arizona State": -21,
+    "13|Houston": 3,
+    "13|Baylor": -3
   },
   "flags": [
     {
       "week": 13,
       "kind": "recommendation",
-      "message": "Recommendation moved in 1 week(s): wk13 Georgia + Indiana"
+      "message": "Recommendation moved in 1 week(s): wk13 "
     }
   ],
   "recommendation": {
     "picks": {
-      "13": [
-        "Georgia",
-        "Indiana"
-      ]
+      "13": []
     },
-    "pathProbability": 0.927317,
-    "frontier": {
-      "week": 13,
-      "scenarios": 128,
-      "pool": {
-        "mode": "safest",
-        "source": "implied",
-        "floor": 0.7,
-        "covered": false
-      },
-      "candidates": [
-        {
-          "teams": [
-            "Georgia",
-            "Indiana"
-          ],
-          "weekWinProb": 0.9273,
-          "season": 0.927317,
-          "scenarioMean": 0.927317,
-          "robust": 1,
-          "seasonCost": 0,
-          "scenarioCost": 0,
-          "leverage": 1.132,
-          "equity": 1.050018,
-          "chosen": true
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Alabama"
-          ],
-          "weekWinProb": 0.8446,
-          "season": 0.844627,
-          "scenarioMean": 0.844627,
-          "robust": 0,
-          "seasonCost": 0.0892,
-          "scenarioCost": 0.0892,
-          "leverage": 1.142,
-          "equity": 0.964725,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "BYU"
-          ],
-          "weekWinProb": 0.8426,
-          "season": 0.842646,
-          "scenarioMean": 0.842646,
-          "robust": 0,
-          "seasonCost": 0.0913,
-          "scenarioCost": 0.0913,
-          "leverage": 1.143,
-          "equity": 0.962757,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "LSU"
-          ],
-          "weekWinProb": 0.83,
-          "season": 0.82997,
-          "scenarioMean": 0.82997,
-          "robust": 0,
-          "seasonCost": 0.105,
-          "scenarioCost": 0.105,
-          "leverage": 1.145,
-          "equity": 0.950105,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Oregon"
-          ],
-          "weekWinProb": 0.8154,
-          "season": 0.815413,
-          "scenarioMean": 0.815413,
-          "robust": 0,
-          "seasonCost": 0.1207,
-          "scenarioCost": 0.1207,
-          "leverage": 1.147,
-          "equity": 0.935416,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Tennessee"
-          ],
-          "weekWinProb": 0.8128,
-          "season": 0.812838,
-          "scenarioMean": 0.812838,
-          "robust": 0,
-          "seasonCost": 0.1235,
-          "scenarioCost": 0.1235,
-          "leverage": 1.148,
-          "equity": 0.932798,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Ohio State"
-          ],
-          "weekWinProb": 0.7554,
-          "season": 0.755401,
-          "scenarioMean": 0.755401,
-          "robust": 0,
-          "seasonCost": 0.1854,
-          "scenarioCost": 0.1854,
-          "leverage": 1.155,
-          "equity": 0.872693,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Arizona"
-          ],
-          "weekWinProb": 0.6988,
-          "season": 0.698756,
-          "scenarioMean": 0.698756,
-          "robust": 0,
-          "seasonCost": 0.2465,
-          "scenarioCost": 0.2465,
-          "leverage": 1.16,
-          "equity": 0.81061,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Penn State"
-          ],
-          "weekWinProb": 0.6866,
-          "season": 0.686575,
-          "scenarioMean": 0.686575,
-          "robust": 0,
-          "seasonCost": 0.2596,
-          "scenarioCost": 0.2596,
-          "leverage": 1.161,
-          "equity": 0.796988,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "USC"
-          ],
-          "weekWinProb": 0.6713,
-          "season": 0.671324,
-          "scenarioMean": 0.671324,
-          "robust": 0,
-          "seasonCost": 0.2761,
-          "scenarioCost": 0.2761,
-          "leverage": 1.162,
-          "equity": 0.779828,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "South Carolina"
-          ],
-          "weekWinProb": 0.67,
-          "season": 0.670037,
-          "scenarioMean": 0.670037,
-          "robust": 0,
-          "seasonCost": 0.2774,
-          "scenarioCost": 0.2774,
-          "leverage": 1.162,
-          "equity": 0.778356,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Oklahoma State"
-          ],
-          "weekWinProb": 0.6562,
-          "season": 0.656173,
-          "scenarioMean": 0.656173,
-          "robust": 0,
-          "seasonCost": 0.2924,
-          "scenarioCost": 0.2924,
-          "leverage": 1.162,
-          "equity": 0.76268,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Houston"
-          ],
-          "weekWinProb": 0.6218,
-          "season": 0.621809,
-          "scenarioMean": 0.621809,
-          "robust": 0,
-          "seasonCost": 0.3295,
-          "scenarioCost": 0.3295,
-          "leverage": 1.164,
-          "equity": 0.723498,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Iowa State"
-          ],
-          "weekWinProb": 0.6089,
-          "season": 0.608935,
-          "scenarioMean": 0.608935,
-          "robust": 0,
-          "seasonCost": 0.3433,
-          "scenarioCost": 0.3433,
-          "leverage": 1.164,
-          "equity": 0.708737,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Michigan State"
-          ],
-          "weekWinProb": 0.5708,
-          "season": 0.570809,
-          "scenarioMean": 0.570809,
-          "robust": 0,
-          "seasonCost": 0.3845,
-          "scenarioCost": 0.3845,
-          "leverage": 1.165,
-          "equity": 0.664841,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Northwestern"
-          ],
-          "weekWinProb": 0.5633,
-          "season": 0.563283,
-          "scenarioMean": 0.563283,
-          "robust": 0,
-          "seasonCost": 0.3926,
-          "scenarioCost": 0.3926,
-          "leverage": 1.165,
-          "equity": 0.656151,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Colorado"
-          ],
-          "weekWinProb": 0.5542,
-          "season": 0.554172,
-          "scenarioMean": 0.554172,
-          "robust": 0,
-          "seasonCost": 0.4024,
-          "scenarioCost": 0.4024,
-          "leverage": 1.165,
-          "equity": 0.645624,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Missouri"
-          ],
-          "weekWinProb": 0.5446,
-          "season": 0.544566,
-          "scenarioMean": 0.544566,
-          "robust": 0,
-          "seasonCost": 0.4128,
-          "scenarioCost": 0.4128,
-          "leverage": 1.165,
-          "equity": 0.634518,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Oklahoma"
-          ],
-          "weekWinProb": 0.4457,
-          "season": 0.445734,
-          "scenarioMean": 0.445734,
-          "robust": 0,
-          "seasonCost": 0.5193,
-          "scenarioCost": 0.5193,
-          "leverage": 1.167,
-          "equity": 0.520092,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "UCF"
-          ],
-          "weekWinProb": 0.4361,
-          "season": 0.436128,
-          "scenarioMean": 0.436128,
-          "robust": 0,
-          "seasonCost": 0.5297,
-          "scenarioCost": 0.5297,
-          "leverage": 1.167,
-          "equity": 0.508985,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Illinois"
-          ],
-          "weekWinProb": 0.427,
-          "season": 0.427017,
-          "scenarioMean": 0.427017,
-          "robust": 0,
-          "seasonCost": 0.5395,
-          "scenarioCost": 0.5395,
-          "leverage": 1.167,
-          "equity": 0.498459,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Rutgers"
-          ],
-          "weekWinProb": 0.4195,
-          "season": 0.419491,
-          "scenarioMean": 0.419491,
-          "robust": 0,
-          "seasonCost": 0.5476,
-          "scenarioCost": 0.5476,
-          "leverage": 1.168,
-          "equity": 0.48977,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Kentucky"
-          ],
-          "weekWinProb": 0.4193,
-          "season": 0.419293,
-          "scenarioMean": 0.419293,
-          "robust": 0,
-          "seasonCost": 0.5478,
-          "scenarioCost": 0.5478,
-          "leverage": 1.166,
-          "equity": 0.488776,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Kansas State"
-          ],
-          "weekWinProb": 0.3814,
-          "season": 0.381365,
-          "scenarioMean": 0.381365,
-          "robust": 0,
-          "seasonCost": 0.5887,
-          "scenarioCost": 0.5887,
-          "leverage": 1.169,
-          "equity": 0.445876,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Baylor"
-          ],
-          "weekWinProb": 0.3685,
-          "season": 0.368491,
-          "scenarioMean": 0.368491,
-          "robust": 0,
-          "seasonCost": 0.6026,
-          "scenarioCost": 0.6026,
-          "leverage": 1.17,
-          "equity": 0.431118,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Kansas"
-          ],
-          "weekWinProb": 0.3341,
-          "season": 0.334127,
-          "scenarioMean": 0.334127,
-          "robust": 0,
-          "seasonCost": 0.6397,
-          "scenarioCost": 0.6397,
-          "leverage": 1.173,
-          "equity": 0.391945,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "UCLA"
-          ],
-          "weekWinProb": 0.319,
-          "season": 0.318976,
-          "scenarioMean": 0.318976,
-          "robust": 0,
-          "seasonCost": 0.656,
-          "scenarioCost": 0.656,
-          "leverage": 1.175,
-          "equity": 0.374806,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Maryland"
-          ],
-          "weekWinProb": 0.3037,
-          "season": 0.303725,
-          "scenarioMean": 0.303725,
-          "robust": 0,
-          "seasonCost": 0.6725,
-          "scenarioCost": 0.6725,
-          "leverage": 1.178,
-          "equity": 0.357659,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Arizona State"
-          ],
-          "weekWinProb": 0.2915,
-          "season": 0.291544,
-          "scenarioMean": 0.291544,
-          "robust": 0,
-          "seasonCost": 0.6856,
-          "scenarioCost": 0.6856,
-          "leverage": 1.18,
-          "equity": 0.344052,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Michigan"
-          ],
-          "weekWinProb": 0.2349,
-          "season": 0.234899,
-          "scenarioMean": 0.234899,
-          "robust": 0,
-          "seasonCost": 0.7467,
-          "scenarioCost": 0.7467,
-          "leverage": 1.201,
-          "equity": 0.282155,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Vanderbilt"
-          ],
-          "weekWinProb": 0.1775,
-          "season": 0.177462,
-          "scenarioMean": 0.177462,
-          "robust": 0,
-          "seasonCost": 0.8086,
-          "scenarioCost": 0.8086,
-          "leverage": 1.256,
-          "equity": 0.222856,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Washington"
-          ],
-          "weekWinProb": 0.1749,
-          "season": 0.174887,
-          "scenarioMean": 0.174887,
-          "robust": 0,
-          "seasonCost": 0.8114,
-          "scenarioCost": 0.8114,
-          "leverage": 1.26,
-          "equity": 0.220307,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Arkansas"
-          ],
-          "weekWinProb": 0.1603,
-          "season": 0.16033,
-          "scenarioMean": 0.16033,
-          "robust": 0,
-          "seasonCost": 0.8271,
-          "scenarioCost": 0.8271,
-          "leverage": 1.286,
-          "equity": 0.206107,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Cincinnati"
-          ],
-          "weekWinProb": 0.1477,
-          "season": 0.147654,
-          "scenarioMean": 0.147654,
-          "robust": 0,
-          "seasonCost": 0.8408,
-          "scenarioCost": 0.8408,
-          "leverage": 1.314,
-          "equity": 0.194041,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Auburn"
-          ],
-          "weekWinProb": 0.1457,
-          "season": 0.145673,
-          "scenarioMean": 0.145673,
-          "robust": 0,
-          "seasonCost": 0.8429,
-          "scenarioCost": 0.8429,
-          "leverage": 1.319,
-          "equity": 0.192182,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Georgia",
-            "Purdue"
-          ],
-          "weekWinProb": 0.063,
-          "season": 0.062983,
-          "scenarioMean": 0.062983,
-          "robust": 0,
-          "seasonCost": 0.9321,
-          "scenarioCost": 0.9321,
-          "leverage": 1.901,
-          "equity": 0.11973,
-          "chosen": false
-        }
-      ]
-    }
+    "pathProbability": 1,
+    "frontier": null
   }
 }
