@@ -1,6 +1,6 @@
 {
   "$comment": "Written by .github/workflows/refresh-odds.yml. Never edit by hand - your change will be overwritten on the next run. Line keys are \"<week>|<team>\", so a market line is found for any team, not just the two the plan names. Same keys in `results`, which is W/L and is what the board marks a locked pick from, and in `scores`, which is the signed margin and is what the rating fit in form.json learns from.",
-  "updatedAt": "2026-11-29T14:01:09Z",
+  "updatedAt": "2026-11-30T14:01:09Z",
   "currentWeek": 13,
   "lines": {
     "1|South Carolina": {
@@ -9248,13 +9248,7 @@
     "13|Houston": 3,
     "13|Baylor": -3
   },
-  "flags": [
-    {
-      "week": 13,
-      "kind": "recommendation",
-      "message": "Recommendation moved in 1 week(s): wk13 "
-    }
-  ],
+  "flags": [],
   "recommendation": {
     "picks": {
       "13": []

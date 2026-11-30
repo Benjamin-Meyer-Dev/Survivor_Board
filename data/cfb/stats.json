@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from CollegeFootballData game PPA. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-11-29T14:01:09Z",
+  "updatedAt": "2026-11-30T14:01:09Z",
   "source": "https://api.collegefootballdata.com/ppa/games",
   "season": 2026,
   "games": {
@@ -12094,25 +12094,25 @@
     },
     "13|App State": {
       "opponent": "South Alabama",
-      "margin": -10.5,
-      "offensePerPlay": 0.01,
-      "defensePerPlay": -0.16,
+      "margin": -8.4,
+      "offensePerPlay": 0.06,
+      "defensePerPlay": -0.18,
       "passingPerPlay": 0.47,
-      "rushingPerPlay": -0.37
+      "rushingPerPlay": -0.28
     },
     "13|Arizona": {
       "opponent": "Arizona State",
-      "margin": 35,
-      "offensePerPlay": 0.35,
+      "margin": 32.9,
+      "offensePerPlay": 0.28,
       "defensePerPlay": 0.19,
       "passingPerPlay": 0.65,
-      "rushingPerPlay": -0.01
+      "rushingPerPlay": -0.16
     },
     "13|Arizona State": {
       "opponent": "Arizona",
-      "margin": -35,
+      "margin": -32.9,
       "offensePerPlay": -0.19,
-      "defensePerPlay": -0.35,
+      "defensePerPlay": -0.28,
       "passingPerPlay": -0.29,
       "rushingPerPlay": 0.04
     },
@@ -12175,9 +12175,9 @@
     "13|Boston College": {
       "opponent": "Miami",
       "margin": -35,
-      "offensePerPlay": -0.2,
+      "offensePerPlay": -0.21,
       "defensePerPlay": -0.46,
-      "passingPerPlay": -0.48,
+      "passingPerPlay": -0.5,
       "rushingPerPlay": 0.12
     },
     "13|Buffalo": {
@@ -12192,16 +12192,16 @@
       "opponent": "Cincinnati",
       "margin": 35,
       "offensePerPlay": 0.57,
-      "defensePerPlay": 0.05,
+      "defensePerPlay": 0,
       "passingPerPlay": 0.78,
       "rushingPerPlay": 0.4
     },
     "13|California": {
       "opponent": "Pittsburgh",
-      "margin": 1.4,
+      "margin": 8.4,
       "offensePerPlay": 0.03,
-      "defensePerPlay": -0.01,
-      "passingPerPlay": 0.33,
+      "defensePerPlay": 0.09,
+      "passingPerPlay": 0.34,
       "rushingPerPlay": -0.46
     },
     "13|Central Michigan": {
@@ -12223,16 +12223,16 @@
     "13|Cincinnati": {
       "opponent": "BYU",
       "margin": -35,
-      "offensePerPlay": -0.05,
+      "offensePerPlay": 0,
       "defensePerPlay": -0.57,
       "passingPerPlay": -0.21,
-      "rushingPerPlay": 0.05
+      "rushingPerPlay": 0.14
     },
     "13|Clemson": {
       "opponent": "South Carolina",
-      "margin": 16.1,
+      "margin": 11.9,
       "offensePerPlay": 0.15,
-      "defensePerPlay": 0.08,
+      "defensePerPlay": 0.02,
       "passingPerPlay": 0.31,
       "rushingPerPlay": 0.01
     },
@@ -12246,8 +12246,8 @@
     },
     "13|Colorado": {
       "opponent": "UCF",
-      "margin": 18.9,
-      "offensePerPlay": 0.35,
+      "margin": 19.6,
+      "offensePerPlay": 0.36,
       "defensePerPlay": -0.08,
       "passingPerPlay": 0.58,
       "rushingPerPlay": 0.28
@@ -12257,7 +12257,7 @@
       "margin": -34.3,
       "offensePerPlay": 0.15,
       "defensePerPlay": -0.64,
-      "passingPerPlay": 0.26,
+      "passingPerPlay": 0.24,
       "rushingPerPlay": 0.2
     },
     "13|Delaware": {
@@ -12270,9 +12270,9 @@
     },
     "13|Duke": {
       "opponent": "Wake Forest",
-      "margin": -23.8,
-      "offensePerPlay": -0.17,
-      "defensePerPlay": -0.17,
+      "margin": -19.6,
+      "offensePerPlay": -0.12,
+      "defensePerPlay": -0.16,
       "passingPerPlay": -0.1,
       "rushingPerPlay": -0.25
     },
@@ -12342,11 +12342,11 @@
     },
     "13|Georgia Southern": {
       "opponent": "Louisiana Tech",
-      "margin": 30.8,
-      "offensePerPlay": 0.29,
-      "defensePerPlay": 0.15,
+      "margin": 35,
+      "offensePerPlay": 0.41,
+      "defensePerPlay": 0.31,
       "passingPerPlay": 0.44,
-      "rushingPerPlay": 0.12
+      "rushingPerPlay": 0.37
     },
     "13|Georgia State": {
       "opponent": "Louisiana",
@@ -12366,9 +12366,9 @@
     },
     "13|Hawaii": {
       "opponent": "Sacramento State",
-      "margin": 4.2,
+      "margin": 7.7,
       "offensePerPlay": 0.18,
-      "defensePerPlay": -0.12,
+      "defensePerPlay": -0.07,
       "passingPerPlay": 0.28,
       "rushingPerPlay": -0.16
     },
@@ -12382,18 +12382,18 @@
     },
     "13|Illinois": {
       "opponent": "Northwestern",
-      "margin": -21,
-      "offensePerPlay": -0.1,
+      "margin": -20.3,
+      "offensePerPlay": -0.09,
       "defensePerPlay": -0.2,
       "passingPerPlay": -0.26,
-      "rushingPerPlay": -0.03
+      "rushingPerPlay": -0.02
     },
     "13|Indiana": {
       "opponent": "Purdue",
-      "margin": 34.3,
-      "offensePerPlay": 0.45,
-      "defensePerPlay": 0.04,
-      "passingPerPlay": 0.87,
+      "margin": 33.6,
+      "offensePerPlay": 0.46,
+      "defensePerPlay": 0.02,
+      "passingPerPlay": 0.88,
       "rushingPerPlay": 0.16
     },
     "13|Iowa": {
@@ -12446,10 +12446,10 @@
     },
     "13|Kennesaw State": {
       "opponent": "Western Kentucky",
-      "margin": 7,
-      "offensePerPlay": 0.25,
-      "defensePerPlay": -0.15,
-      "passingPerPlay": 0.46,
+      "margin": 0.7,
+      "offensePerPlay": 0.21,
+      "defensePerPlay": -0.2,
+      "passingPerPlay": 0.4,
       "rushingPerPlay": -0.08
     },
     "13|Kent State": {
@@ -12486,11 +12486,11 @@
     },
     "13|Louisiana Tech": {
       "opponent": "Georgia Southern",
-      "margin": -30.8,
-      "offensePerPlay": -0.15,
-      "defensePerPlay": -0.29,
-      "passingPerPlay": 0.07,
-      "rushingPerPlay": -0.21
+      "margin": -35,
+      "offensePerPlay": -0.31,
+      "defensePerPlay": -0.41,
+      "passingPerPlay": -0.04,
+      "rushingPerPlay": -0.42
     },
     "13|Louisville": {
       "opponent": "Kentucky",
@@ -12522,7 +12522,7 @@
       "offensePerPlay": 0.17,
       "defensePerPlay": -0.19,
       "passingPerPlay": 0.45,
-      "rushingPerPlay": -0.09
+      "rushingPerPlay": -0.1
     },
     "13|Memphis": {
       "opponent": "Temple",
@@ -12536,17 +12536,17 @@
       "opponent": "Boston College",
       "margin": 35,
       "offensePerPlay": 0.46,
-      "defensePerPlay": 0.2,
+      "defensePerPlay": 0.21,
       "passingPerPlay": 0.74,
       "rushingPerPlay": 0.08
     },
     "13|Miami (OH)": {
       "opponent": "Western Michigan",
-      "margin": 9.8,
-      "offensePerPlay": 0.3,
+      "margin": 8.4,
+      "offensePerPlay": 0.28,
       "defensePerPlay": -0.16,
       "passingPerPlay": 0.28,
-      "rushingPerPlay": 0.36
+      "rushingPerPlay": 0.32
     },
     "13|Michigan": {
       "opponent": "Ohio State",
@@ -12558,10 +12558,10 @@
     },
     "13|Michigan State": {
       "opponent": "Rutgers",
-      "margin": -6.3,
-      "offensePerPlay": -0.03,
+      "margin": -1.4,
+      "offensePerPlay": 0.04,
       "defensePerPlay": -0.06,
-      "passingPerPlay": -0.06,
+      "passingPerPlay": 0.05,
       "rushingPerPlay": 0.04
     },
     "13|Middle Tennessee": {
@@ -12582,11 +12582,11 @@
     },
     "13|Mississippi State": {
       "opponent": "Ole Miss",
-      "margin": -22.4,
-      "offensePerPlay": -0.01,
+      "margin": -23.1,
+      "offensePerPlay": -0.02,
       "defensePerPlay": -0.31,
       "passingPerPlay": -0.23,
-      "rushingPerPlay": 0.29
+      "rushingPerPlay": 0.28
     },
     "13|Missouri": {
       "opponent": "Oklahoma",
@@ -12614,11 +12614,11 @@
     },
     "13|NC State": {
       "opponent": "North Carolina",
-      "margin": -11.9,
-      "offensePerPlay": 0.05,
+      "margin": -14,
+      "offensePerPlay": 0.02,
       "defensePerPlay": -0.22,
       "passingPerPlay": -0.1,
-      "rushingPerPlay": 0.31
+      "rushingPerPlay": 0.24
     },
     "13|Nebraska": {
       "opponent": "Iowa",
@@ -12630,11 +12630,11 @@
     },
     "13|Nevada": {
       "opponent": "UNLV",
-      "margin": -17.5,
-      "offensePerPlay": 0.14,
+      "margin": -18.2,
+      "offensePerPlay": 0.13,
       "defensePerPlay": -0.39,
       "passingPerPlay": 0.11,
-      "rushingPerPlay": 0.17
+      "rushingPerPlay": 0.16
     },
     "13|New Mexico": {
       "opponent": "Air Force",
@@ -12642,7 +12642,7 @@
       "offensePerPlay": 0.3,
       "defensePerPlay": -0.02,
       "passingPerPlay": 0.57,
-      "rushingPerPlay": 0.09
+      "rushingPerPlay": 0.1
     },
     "13|New Mexico State": {
       "opponent": "Middle Tennessee",
@@ -12654,9 +12654,9 @@
     },
     "13|North Carolina": {
       "opponent": "NC State",
-      "margin": 11.9,
+      "margin": 14,
       "offensePerPlay": 0.22,
-      "defensePerPlay": -0.05,
+      "defensePerPlay": -0.02,
       "passingPerPlay": 0.45,
       "rushingPerPlay": -0.06
     },
@@ -12686,9 +12686,9 @@
     },
     "13|Northwestern": {
       "opponent": "Illinois",
-      "margin": 21,
+      "margin": 20.3,
       "offensePerPlay": 0.2,
-      "defensePerPlay": 0.1,
+      "defensePerPlay": 0.09,
       "passingPerPlay": 0.07,
       "rushingPerPlay": 0.29
     },
@@ -12706,7 +12706,7 @@
       "offensePerPlay": 0.18,
       "defensePerPlay": -0.21,
       "passingPerPlay": 0.34,
-      "rushingPerPlay": 0.1
+      "rushingPerPlay": 0.09
     },
     "13|Ohio State": {
       "opponent": "Michigan",
@@ -12742,17 +12742,17 @@
     },
     "13|Ole Miss": {
       "opponent": "Mississippi State",
-      "margin": 22.4,
+      "margin": 23.1,
       "offensePerPlay": 0.31,
-      "defensePerPlay": 0.01,
+      "defensePerPlay": 0.02,
       "passingPerPlay": 0.35,
       "rushingPerPlay": 0.27
     },
     "13|Oregon": {
       "opponent": "Washington",
-      "margin": -1.4,
+      "margin": -0.7,
       "offensePerPlay": 0.13,
-      "defensePerPlay": -0.15,
+      "defensePerPlay": -0.14,
       "passingPerPlay": 0.28,
       "rushingPerPlay": 0.03
     },
@@ -12774,19 +12774,19 @@
     },
     "13|Pittsburgh": {
       "opponent": "California",
-      "margin": -1.4,
-      "offensePerPlay": 0.01,
+      "margin": -8.4,
+      "offensePerPlay": -0.09,
       "defensePerPlay": -0.03,
       "passingPerPlay": -0.3,
-      "rushingPerPlay": 0.27
+      "rushingPerPlay": 0.06
     },
     "13|Purdue": {
       "opponent": "Indiana",
-      "margin": -34.3,
-      "offensePerPlay": -0.04,
-      "defensePerPlay": -0.45,
+      "margin": -33.6,
+      "offensePerPlay": -0.02,
+      "defensePerPlay": -0.46,
       "passingPerPlay": 0,
-      "rushingPerPlay": -0.09
+      "rushingPerPlay": -0.05
     },
     "13|Rice": {
       "opponent": "Army",
@@ -12798,18 +12798,18 @@
     },
     "13|Rutgers": {
       "opponent": "Michigan State",
-      "margin": 6.3,
+      "margin": 1.4,
       "offensePerPlay": 0.06,
-      "defensePerPlay": 0.03,
+      "defensePerPlay": -0.04,
       "passingPerPlay": 0.36,
       "rushingPerPlay": -0.15
     },
     "13|Sacramento State": {
       "opponent": "Hawaii",
-      "margin": -4.2,
-      "offensePerPlay": 0.12,
+      "margin": -7.7,
+      "offensePerPlay": 0.07,
       "defensePerPlay": -0.18,
-      "passingPerPlay": 0.33,
+      "passingPerPlay": 0.21,
       "rushingPerPlay": -0.04
     },
     "13|Sam Houston": {
@@ -12846,19 +12846,19 @@
     },
     "13|South Alabama": {
       "opponent": "App State",
-      "margin": 10.5,
-      "offensePerPlay": 0.16,
-      "defensePerPlay": -0.01,
-      "passingPerPlay": 0.42,
-      "rushingPerPlay": -0.02
+      "margin": 8.4,
+      "offensePerPlay": 0.18,
+      "defensePerPlay": -0.06,
+      "passingPerPlay": 0.41,
+      "rushingPerPlay": 0.03
     },
     "13|South Carolina": {
       "opponent": "Clemson",
-      "margin": -16.1,
-      "offensePerPlay": -0.08,
+      "margin": -11.9,
+      "offensePerPlay": -0.02,
       "defensePerPlay": -0.15,
-      "passingPerPlay": -0.04,
-      "rushingPerPlay": -0.13
+      "passingPerPlay": -0.06,
+      "rushingPerPlay": 0.02
     },
     "13|Southern Miss": {
       "opponent": "Old Dominion",
@@ -12894,9 +12894,9 @@
     },
     "13|TCU": {
       "opponent": "Texas Tech",
-      "margin": -34.3,
+      "margin": -31.5,
       "offensePerPlay": 0.01,
-      "defensePerPlay": -0.5,
+      "defensePerPlay": -0.46,
       "passingPerPlay": 0.49,
       "rushingPerPlay": -0.22
     },
@@ -12929,23 +12929,23 @@
       "margin": -9.8,
       "offensePerPlay": -0.28,
       "defensePerPlay": 0.14,
-      "passingPerPlay": -0.14,
+      "passingPerPlay": -0.15,
       "rushingPerPlay": -0.45
     },
     "13|Texas State": {
       "opponent": "Utah State",
-      "margin": -5.6,
-      "offensePerPlay": 0.15,
+      "margin": -9.1,
+      "offensePerPlay": 0.1,
       "defensePerPlay": -0.23,
-      "passingPerPlay": 0.39,
-      "rushingPerPlay": -0.15
+      "passingPerPlay": 0.4,
+      "rushingPerPlay": -0.27
     },
     "13|Texas Tech": {
       "opponent": "TCU",
-      "margin": 34.3,
-      "offensePerPlay": 0.5,
+      "margin": 31.5,
+      "offensePerPlay": 0.46,
       "defensePerPlay": -0.01,
-      "passingPerPlay": 0.9,
+      "passingPerPlay": 0.82,
       "rushingPerPlay": 0.01
     },
     "13|Toledo": {
@@ -12977,7 +12977,7 @@
       "margin": -11.2,
       "offensePerPlay": 0.11,
       "defensePerPlay": -0.27,
-      "passingPerPlay": 0.31,
+      "passingPerPlay": 0.29,
       "rushingPerPlay": -0.05
     },
     "13|UAB": {
@@ -12990,9 +12990,9 @@
     },
     "13|UCF": {
       "opponent": "Colorado",
-      "margin": -18.9,
+      "margin": -19.6,
       "offensePerPlay": 0.08,
-      "defensePerPlay": -0.35,
+      "defensePerPlay": -0.36,
       "passingPerPlay": 0.25,
       "rushingPerPlay": 0.13
     },
@@ -13022,9 +13022,9 @@
     },
     "13|UNLV": {
       "opponent": "Nevada",
-      "margin": 17.5,
+      "margin": 18.2,
       "offensePerPlay": 0.39,
-      "defensePerPlay": -0.14,
+      "defensePerPlay": -0.13,
       "passingPerPlay": 0.61,
       "rushingPerPlay": 0.25
     },
@@ -13046,9 +13046,9 @@
     },
     "13|Utah State": {
       "opponent": "Texas State",
-      "margin": 5.6,
+      "margin": 9.1,
       "offensePerPlay": 0.23,
-      "defensePerPlay": -0.15,
+      "defensePerPlay": -0.1,
       "passingPerPlay": 0.43,
       "rushingPerPlay": 0.04
     },
@@ -13078,35 +13078,35 @@
     },
     "13|Virginia": {
       "opponent": "Virginia Tech",
-      "margin": 23.1,
-      "offensePerPlay": 0.11,
+      "margin": 22.4,
+      "offensePerPlay": 0.1,
       "defensePerPlay": 0.22,
       "passingPerPlay": 0.11,
-      "rushingPerPlay": 0.1
+      "rushingPerPlay": 0.09
     },
     "13|Virginia Tech": {
       "opponent": "Virginia",
-      "margin": -23.1,
+      "margin": -22.4,
       "offensePerPlay": -0.22,
-      "defensePerPlay": -0.11,
+      "defensePerPlay": -0.1,
       "passingPerPlay": 0.09,
       "rushingPerPlay": -0.54
     },
     "13|Wake Forest": {
       "opponent": "Duke",
-      "margin": 23.8,
-      "offensePerPlay": 0.17,
-      "defensePerPlay": 0.17,
-      "passingPerPlay": 0.38,
+      "margin": 19.6,
+      "offensePerPlay": 0.16,
+      "defensePerPlay": 0.12,
+      "passingPerPlay": 0.37,
       "rushingPerPlay": 0.04
     },
     "13|Washington": {
       "opponent": "Oregon",
-      "margin": 1.4,
-      "offensePerPlay": 0.15,
+      "margin": 0.7,
+      "offensePerPlay": 0.14,
       "defensePerPlay": -0.13,
       "passingPerPlay": 0.22,
-      "rushingPerPlay": 0.07
+      "rushingPerPlay": 0.06
     },
     "13|Washington State": {
       "opponent": "San Diego State",
@@ -13118,17 +13118,17 @@
     },
     "13|Western Kentucky": {
       "opponent": "Kennesaw State",
-      "margin": -7,
-      "offensePerPlay": 0.15,
-      "defensePerPlay": -0.25,
-      "passingPerPlay": -0.15,
+      "margin": -0.7,
+      "offensePerPlay": 0.2,
+      "defensePerPlay": -0.21,
+      "passingPerPlay": -0.06,
       "rushingPerPlay": 0.47
     },
     "13|Western Michigan": {
       "opponent": "Miami (OH)",
-      "margin": -9.8,
+      "margin": -8.4,
       "offensePerPlay": 0.16,
-      "defensePerPlay": -0.3,
+      "defensePerPlay": -0.28,
       "passingPerPlay": -0.01,
       "rushingPerPlay": 0.34
     },
@@ -13155,6 +13155,22 @@
       "defensePerPlay": -0.26,
       "passingPerPlay": -0.02,
       "rushingPerPlay": -0.02
+    },
+    "13|Bowling Green": {
+      "opponent": "UMass",
+      "margin": -4.2,
+      "offensePerPlay": -0.12,
+      "defensePerPlay": 0.06,
+      "passingPerPlay": -0.01,
+      "rushingPerPlay": -0.18
+    },
+    "13|UMass": {
+      "opponent": "Bowling Green",
+      "margin": 4.2,
+      "offensePerPlay": -0.06,
+      "defensePerPlay": 0.12,
+      "passingPerPlay": -0.3,
+      "rushingPerPlay": 0.08
     }
   }
 }
