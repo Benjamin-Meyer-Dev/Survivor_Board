@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from nflverse weekly team statistics. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-12-03T14:01:07Z",
+  "updatedAt": "2026-12-04T14:00:17Z",
   "source": "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_2026.csv",
   "season": 2026,
   "games": {
@@ -3941,6 +3941,28 @@
       "passingEpa": -5.71,
       "rushingEpa": 8.06,
       "cpoe": -0.0765752130084568
+    },
+    "13|Chiefs": {
+      "opponent": "Rams",
+      "margin": 8.94,
+      "offense": 3.77,
+      "defense": 5.17,
+      "offensePerPlay": 0.055,
+      "defensePerPlay": 0.099,
+      "passingEpa": 8.78,
+      "rushingEpa": -5.01,
+      "cpoe": -2.4207155152065
+    },
+    "13|Rams": {
+      "opponent": "Chiefs",
+      "margin": -8.94,
+      "offense": -5.17,
+      "defense": -3.77,
+      "offensePerPlay": -0.099,
+      "defensePerPlay": -0.055,
+      "passingEpa": -6.5,
+      "rushingEpa": 1.33,
+      "cpoe": -1.69250042665572
     }
   }
 }
