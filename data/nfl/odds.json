@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the refresh workflow. Line keys are \"<week>|<team>\", and the same keys carry W/L in `results` for the board and the signed margin in `scores` for the form.json rating fit.",
-  "updatedAt": "2026-12-06T14:00:27Z",
+  "updatedAt": "2026-12-07T14:00:33Z",
   "currentWeek": 13,
   "lines": {
     "1|Seahawks": {
@@ -5764,33 +5764,33 @@
       "kickoff": "2026-12-07T01:20:00Z"
     },
     "13|Seahawks": {
-      "spread": -7,
+      "spread": -6.5,
       "total": 51.5,
       "source": "market",
-      "winProb": 0.7354,
-      "moneyline": -325,
-      "moneylineProb": 0.7356,
+      "winProb": 0.7187,
+      "moneyline": -285,
+      "moneylineProb": 0.7117,
       "books": 9,
       "moneylineBooks": 9,
       "capped": 0,
       "opened": -6.5,
       "openedAt": "2026-12-01T14:00:48Z",
-      "updatedAt": "2026-12-06T14:00:27Z",
+      "updatedAt": "2026-12-07T14:00:33Z",
       "kickoff": "2026-12-08T01:15:00Z"
     },
     "13|Cowboys": {
-      "spread": 7,
+      "spread": 6.5,
       "total": 51.5,
       "source": "market",
-      "winProb": 0.2646,
-      "moneyline": 263,
-      "moneylineProb": 0.2644,
+      "winProb": 0.2813,
+      "moneyline": 230,
+      "moneylineProb": 0.2883,
       "books": 9,
       "moneylineBooks": 9,
       "capped": 0,
       "opened": 6.5,
       "openedAt": "2026-12-01T14:00:48Z",
-      "updatedAt": "2026-12-06T14:00:27Z",
+      "updatedAt": "2026-12-07T14:00:33Z",
       "kickoff": "2026-12-08T01:15:00Z"
     }
   },
@@ -6152,7 +6152,31 @@
     "12|Buccaneers": "L",
     "12|Panthers": "W",
     "13|Rams": "L",
-    "13|Chiefs": "W"
+    "13|Chiefs": "W",
+    "13|Falcons": "L",
+    "13|Lions": "W",
+    "13|Titans": "W",
+    "13|Commanders": "L",
+    "13|Browns": "W",
+    "13|Bengals": "L",
+    "13|Bears": "W",
+    "13|Jaguars": "L",
+    "13|Giants": "L",
+    "13|49ers": "W",
+    "13|Buccaneers": "W",
+    "13|Chargers": "L",
+    "13|Saints": "L",
+    "13|Packers": "W",
+    "13|Cardinals": "W",
+    "13|Eagles": "L",
+    "13|Broncos": "W",
+    "13|Dolphins": "L",
+    "13|Patriots": "W",
+    "13|Bills": "L",
+    "13|Vikings": "W",
+    "13|Panthers": "L",
+    "13|Steelers": "W",
+    "13|Texans": "L"
   },
   "scores": {
     "1|Seahawks": 3,
@@ -6512,22 +6536,52 @@
     "12|Buccaneers": -18,
     "12|Panthers": 18,
     "13|Rams": -7,
-    "13|Chiefs": 7
+    "13|Chiefs": 7,
+    "13|Falcons": -8,
+    "13|Lions": 8,
+    "13|Titans": 7,
+    "13|Commanders": -7,
+    "13|Browns": 17,
+    "13|Bengals": -17,
+    "13|Bears": 18,
+    "13|Jaguars": -18,
+    "13|Giants": -10,
+    "13|49ers": 10,
+    "13|Buccaneers": 8,
+    "13|Chargers": -8,
+    "13|Saints": -13,
+    "13|Packers": 13,
+    "13|Cardinals": 1,
+    "13|Eagles": -1,
+    "13|Broncos": 31,
+    "13|Dolphins": -31,
+    "13|Patriots": 2,
+    "13|Bills": -2,
+    "13|Vikings": 13,
+    "13|Panthers": -13,
+    "13|Steelers": 3,
+    "13|Texans": -3
   },
-  "flags": [],
+  "flags": [
+    {
+      "week": 13,
+      "kind": "recommendation",
+      "message": "Recommendation moved in 3 week(s): wk13 Seahawks; wk14 Bears; wk16 Lions"
+    }
+  ],
   "recommendation": {
     "picks": {
       "13": [
-        "Broncos"
+        "Seahawks"
       ],
       "14": [
-        "Lions"
+        "Bears"
       ],
       "15": [
         "Packers"
       ],
       "16": [
-        "Bengals"
+        "Lions"
       ],
       "17": [
         "Bills"
@@ -6536,7 +6590,7 @@
         "Chiefs"
       ]
     },
-    "pathProbability": 0.440892,
+    "pathProbability": 0.339926,
     "frontier": {
       "week": 13,
       "scenarios": 128,
@@ -6549,366 +6603,30 @@
       "candidates": [
         {
           "teams": [
-            "Broncos"
+            "Seahawks"
           ],
-          "weekWinProb": 0.9325,
-          "season": 0.440892,
-          "scenarioMean": 0.457238,
+          "weekWinProb": 0.7187,
+          "season": 0.339926,
+          "scenarioMean": 0.350518,
           "robust": 1,
           "seasonCost": 0,
           "scenarioCost": 0,
-          "leverage": 1.106,
-          "equity": 0.505587,
+          "leverage": 1.002,
+          "equity": 0.351196,
           "chosen": true
-        },
-        {
-          "teams": [
-            "Bills"
-          ],
-          "weekWinProb": 0.79,
-          "season": 0.364313,
-          "scenarioMean": 0.377748,
-          "robust": 0,
-          "seasonCost": 0.1737,
-          "scenarioCost": 0.1738,
-          "leverage": 1.138,
-          "equity": 0.429882,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "49ers"
-          ],
-          "weekWinProb": 0.7504,
-          "season": 0.354794,
-          "scenarioMean": 0.367878,
-          "robust": 0,
-          "seasonCost": 0.1953,
-          "scenarioCost": 0.1954,
-          "leverage": 1.145,
-          "equity": 0.421387,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Seahawks"
-          ],
-          "weekWinProb": 0.7354,
-          "season": 0.347702,
-          "scenarioMean": 0.359966,
-          "robust": 0,
-          "seasonCost": 0.2114,
-          "scenarioCost": 0.2127,
-          "leverage": 1.148,
-          "equity": 0.413134,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Vikings"
-          ],
-          "weekWinProb": 0.7346,
-          "season": 0.347324,
-          "scenarioMean": 0.360201,
-          "robust": 0,
-          "seasonCost": 0.2122,
-          "scenarioCost": 0.2122,
-          "leverage": 1.148,
-          "equity": 0.413444,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Buccaneers"
-          ],
-          "weekWinProb": 0.7072,
-          "season": 0.334369,
-          "scenarioMean": 0.346766,
-          "robust": 0,
-          "seasonCost": 0.2416,
-          "scenarioCost": 0.2416,
-          "leverage": 1.151,
-          "equity": 0.399196,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Lions"
-          ],
-          "weekWinProb": 0.7216,
-          "season": 0.33322,
-          "scenarioMean": 0.341267,
-          "robust": 0,
-          "seasonCost": 0.2442,
-          "scenarioCost": 0.2536,
-          "leverage": 1.15,
-          "equity": 0.392295,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Bengals"
-          ],
-          "weekWinProb": 0.7389,
-          "season": 0.315992,
-          "scenarioMean": 0.327707,
-          "robust": 0,
-          "seasonCost": 0.2833,
-          "scenarioCost": 0.2833,
-          "leverage": 1.147,
-          "equity": 0.375947,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Packers"
-          ],
-          "weekWinProb": 0.7066,
-          "season": 0.309046,
-          "scenarioMean": 0.320443,
-          "robust": 0,
-          "seasonCost": 0.299,
-          "scenarioCost": 0.2992,
-          "leverage": 1.151,
-          "equity": 0.368915,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Eagles"
-          ],
-          "weekWinProb": 0.6427,
-          "season": 0.303873,
-          "scenarioMean": 0.315139,
-          "robust": 0,
-          "seasonCost": 0.3108,
-          "scenarioCost": 0.3108,
-          "leverage": 1.156,
-          "equity": 0.364423,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Commanders"
-          ],
-          "weekWinProb": 0.6288,
-          "season": 0.297301,
-          "scenarioMean": 0.308323,
-          "robust": 0,
-          "seasonCost": 0.3257,
-          "scenarioCost": 0.3257,
-          "leverage": 1.157,
-          "equity": 0.356771,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Bears"
-          ],
-          "weekWinProb": 0.606,
-          "season": 0.286521,
-          "scenarioMean": 0.291825,
-          "robust": 0,
-          "seasonCost": 0.3501,
-          "scenarioCost": 0.3618,
-          "leverage": 1.158,
-          "equity": 0.337978,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Texans"
-          ],
-          "weekWinProb": 0.5815,
-          "season": 0.274937,
-          "scenarioMean": 0.28513,
-          "robust": 0,
-          "seasonCost": 0.3764,
-          "scenarioCost": 0.3764,
-          "leverage": 1.159,
-          "equity": 0.330475,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Steelers"
-          ],
-          "weekWinProb": 0.4185,
-          "season": 0.19787,
-          "scenarioMean": 0.205206,
-          "robust": 0,
-          "seasonCost": 0.5512,
-          "scenarioCost": 0.5512,
-          "leverage": 1.164,
-          "equity": 0.238902,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Jaguars"
-          ],
-          "weekWinProb": 0.394,
-          "season": 0.186286,
-          "scenarioMean": 0.193115,
-          "robust": 0,
-          "seasonCost": 0.5775,
-          "scenarioCost": 0.5776,
-          "leverage": 1.166,
-          "equity": 0.225153,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Titans"
-          ],
-          "weekWinProb": 0.3712,
-          "season": 0.175506,
-          "scenarioMean": 0.182013,
-          "robust": 0,
-          "seasonCost": 0.6019,
-          "scenarioCost": 0.6019,
-          "leverage": 1.168,
-          "equity": 0.212616,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Cardinals"
-          ],
-          "weekWinProb": 0.3573,
-          "season": 0.168934,
-          "scenarioMean": 0.175197,
-          "robust": 0,
-          "seasonCost": 0.6168,
-          "scenarioCost": 0.6168,
-          "leverage": 1.17,
-          "equity": 0.20497,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Saints"
-          ],
-          "weekWinProb": 0.2934,
-          "season": 0.138721,
-          "scenarioMean": 0.143865,
-          "robust": 0,
-          "seasonCost": 0.6854,
-          "scenarioCost": 0.6854,
-          "leverage": 1.186,
-          "equity": 0.170598,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Chargers"
-          ],
-          "weekWinProb": 0.2928,
-          "season": 0.138438,
-          "scenarioMean": 0.14357,
-          "robust": 0,
-          "seasonCost": 0.686,
-          "scenarioCost": 0.686,
-          "leverage": 1.186,
-          "equity": 0.170283,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Falcons"
-          ],
-          "weekWinProb": 0.2784,
-          "season": 0.131629,
-          "scenarioMean": 0.136509,
-          "robust": 0,
-          "seasonCost": 0.7014,
-          "scenarioCost": 0.7014,
-          "leverage": 1.193,
-          "equity": 0.162796,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Panthers"
-          ],
-          "weekWinProb": 0.2654,
-          "season": 0.125483,
-          "scenarioMean": 0.130135,
-          "robust": 0,
-          "seasonCost": 0.7154,
-          "scenarioCost": 0.7154,
-          "leverage": 1.2,
-          "equity": 0.156149,
-          "chosen": false
         },
         {
           "teams": [
             "Cowboys"
           ],
-          "weekWinProb": 0.2646,
-          "season": 0.125105,
-          "scenarioMean": 0.129743,
+          "weekWinProb": 0.2813,
+          "season": 0.133047,
+          "scenarioMean": 0.137435,
           "robust": 0,
-          "seasonCost": 0.7162,
-          "scenarioCost": 0.7162,
-          "leverage": 1.2,
-          "equity": 0.155744,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Browns"
-          ],
-          "weekWinProb": 0.2611,
-          "season": 0.12345,
-          "scenarioMean": 0.128027,
-          "robust": 0,
-          "seasonCost": 0.72,
-          "scenarioCost": 0.72,
-          "leverage": 1.203,
-          "equity": 0.153977,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Giants"
-          ],
-          "weekWinProb": 0.2496,
-          "season": 0.118013,
-          "scenarioMean": 0.122388,
-          "robust": 0,
-          "seasonCost": 0.7323,
-          "scenarioCost": 0.7323,
-          "leverage": 1.211,
-          "equity": 0.148241,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Patriots"
-          ],
-          "weekWinProb": 0.21,
-          "season": 0.099289,
-          "scenarioMean": 0.102971,
-          "robust": 0,
-          "seasonCost": 0.7748,
-          "scenarioCost": 0.7748,
-          "leverage": 1.258,
-          "equity": 0.129491,
-          "chosen": false
-        },
-        {
-          "teams": [
-            "Dolphins"
-          ],
-          "weekWinProb": 0.0675,
-          "season": 0.031914,
-          "scenarioMean": 0.033098,
-          "robust": 0,
-          "seasonCost": 0.9276,
-          "scenarioCost": 0.9276,
-          "leverage": 3.78,
-          "equity": 0.12511,
+          "seasonCost": 0.6086,
+          "scenarioCost": 0.6079,
+          "leverage": 518.273,
+          "equity": 71.22885,
           "chosen": false
         }
       ]

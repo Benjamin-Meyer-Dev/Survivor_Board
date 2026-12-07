@@ -1,0 +1,137 @@
+{
+  "$comment": "One run's lines, written by scripts/refresh-odds.mjs and never rewritten. Read by scripts/backtest.mjs to score what the board showed against what happened.",
+  "at": "2026-12-07T14:00:33Z",
+  "week": 13,
+  "lines": {
+    "13|Seahawks": {
+      "spread": -6.5,
+      "total": 51.5,
+      "source": "market",
+      "winProb": 0.7187,
+      "moneyline": -285,
+      "moneylineProb": 0.7117,
+      "books": 9,
+      "moneylineBooks": 9,
+      "capped": 0,
+      "opened": -6.5,
+      "openedAt": "2026-12-01T14:00:48Z",
+      "updatedAt": "2026-12-07T14:00:33Z",
+      "kickoff": "2026-12-08T01:15:00Z"
+    },
+    "13|Cowboys": {
+      "spread": 6.5,
+      "total": 51.5,
+      "source": "market",
+      "winProb": 0.2813,
+      "moneyline": 230,
+      "moneylineProb": 0.2883,
+      "books": 9,
+      "moneylineBooks": 9,
+      "capped": 0,
+      "opened": 6.5,
+      "openedAt": "2026-12-01T14:00:48Z",
+      "updatedAt": "2026-12-07T14:00:33Z",
+      "kickoff": "2026-12-08T01:15:00Z"
+    }
+  },
+  "form": {
+    "updatedAt": "2026-12-07T14:00:33Z",
+    "ratings": {
+      "49ers": 87.06,
+      "Bears": 86.06,
+      "Bengals": 82.92,
+      "Bills": 87.58,
+      "Broncos": 83.52,
+      "Browns": 78.48,
+      "Buccaneers": 79.13,
+      "Cardinals": 72.5,
+      "Chargers": 74.16,
+      "Chiefs": 88.13,
+      "Colts": 73.21,
+      "Commanders": 77.75,
+      "Cowboys": 80.86,
+      "Dolphins": 70.73,
+      "Eagles": 75.23,
+      "Falcons": 76.83,
+      "Giants": 77.98,
+      "Jaguars": 84.75,
+      "Jets": 77.03,
+      "Lions": 84.07,
+      "Packers": 83.51,
+      "Panthers": 79.12,
+      "Patriots": 81.15,
+      "Raiders": 76.23,
+      "Rams": 84.68,
+      "Ravens": 78.27,
+      "Saints": 76.72,
+      "Seahawks": 85.59,
+      "Steelers": 80.64,
+      "Texans": 82.95,
+      "Titans": 72.87,
+      "Vikings": 82.12
+    }
+  },
+  "recommendation": {
+    "picks": {
+      "13": [
+        "Seahawks"
+      ],
+      "14": [
+        "Bears"
+      ],
+      "15": [
+        "Packers"
+      ],
+      "16": [
+        "Lions"
+      ],
+      "17": [
+        "Bills"
+      ],
+      "18": [
+        "Chiefs"
+      ]
+    },
+    "pathProbability": 0.339926,
+    "frontier": {
+      "week": 13,
+      "scenarios": 128,
+      "pool": {
+        "mode": "safest",
+        "source": "implied",
+        "floor": 0.7,
+        "covered": false
+      },
+      "candidates": [
+        {
+          "teams": [
+            "Seahawks"
+          ],
+          "weekWinProb": 0.7187,
+          "season": 0.339926,
+          "scenarioMean": 0.350518,
+          "robust": 1,
+          "seasonCost": 0,
+          "scenarioCost": 0,
+          "leverage": 1.002,
+          "equity": 0.351196,
+          "chosen": true
+        },
+        {
+          "teams": [
+            "Cowboys"
+          ],
+          "weekWinProb": 0.2813,
+          "season": 0.133047,
+          "scenarioMean": 0.137435,
+          "robust": 0,
+          "seasonCost": 0.6086,
+          "scenarioCost": 0.6079,
+          "leverage": 518.273,
+          "equity": 71.22885,
+          "chosen": false
+        }
+      ]
+    }
+  }
+}
