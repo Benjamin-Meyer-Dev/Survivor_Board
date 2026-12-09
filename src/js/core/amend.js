@@ -15,7 +15,9 @@
  * and the result comes from the feed like any other lock's - a result tapped
  * in by hand belonged to the team it was tapped against, so it goes with it.
  *
- * Teams are spent once. A correction onto a team a LATER week has picked takes
+ * Teams are spent once - once in the regular season and once in the playoffs,
+ * for a pool that starts them on a fresh slate. A correction onto a team a
+ * LATER week has picked takes
  * the team from that week: the earlier week is the one that was played, so it
  * is the one that holds. Those later slots are cleared and handed back to the
  * caller, which asks for them to be picked again. A team an EARLIER week holds
@@ -78,9 +80,13 @@ export function amendable(pick, option) {
 export function amendImpact(board, { week, slot, team }) {
   const here = board.weeks.find((entry) => entry.week === week);
   const replacing = here?.picks[slot]?.team ?? null;
+  // On a fresh slate the playoffs spend their own teams (rules.freshPlayoffs),
+  // so a correction in November never takes a team from a January round.
+  const phaseOf = (entry) => (board.rules?.freshPlayoffs && entry?.round ? "playoffs" : "season");
+  const phase = phaseOf(here);
   const displaced = [];
   for (const later of board.weeks) {
-    if (later.week <= week) continue;
+    if (later.week <= week || phaseOf(later) !== phase) continue;
     for (const pick of later.picks) {
       if (pick.team === team) {
         displaced.push({

@@ -51,9 +51,11 @@ pool ships:
 | Rule                    | Read from                  | Editable from the board |
 | ----------------------- | -------------------------- | ----------------------- |
 | picks per week          | `plan.rules.picksPerWeek`  | yes                     |
+| weeks that take two     | `plan.rules.doubleWeeks`   | yes - the first N       |
 | weeks in the season     | `plan.weeks`               | no - the schedule says  |
 | which of them it plays  | `plan.rules.start/endWeek` | yes, playoffs included  |
-| eligible teams          | `teams.conferences`        | no                      |
+| eligible teams          | `teams.conferences`        | college: which of them  |
+| playoffs on fresh slate | `plan.rules.freshPlayoffs` | yes                     |
 | what counts as a "Lock" | `plan.tiers`               | no - model, not rule    |
 | buy backs, and where    | `plan.rules.buyBack*`      | yes                     |
 | win or lose             | the pool's kind            | no - fixed at creation  |
@@ -522,13 +524,42 @@ needs every rival's spent teams.
 
 ## Playoffs
 
-An NFL pool can play on past week 18: the calendar (`data/nfl/plan.json`)
-carries the four playoff rounds as weeks 19 to 22, each naming its `round`, and
-a pool's end week can be any of them. The plan itself ends at 18, so a pool
-nobody extends is exactly the pool it was. The rule that makes this hard is the
-one that does not change: no team twice, the whole way. A team spent in October
-is gone for January, and the Super Bowl is one game between two teams - a run
-that has spent both of them cannot finish however well it has picked.
+A pool can play on past its regular season. The NFL calendar
+(`data/nfl/plan.json`) carries the four playoff rounds as weeks 19 to 22 and
+the college one (`data/cfb/plan.json`) the College Football Playoff's four as
+weeks 14 to 17, each naming its `round`, and a pool's end week can be any of
+them. The plans themselves end at the regular season, so a pool nobody extends
+is exactly the pool it was. The rule that makes this hard is no team twice, the
+whole way: a team spent in October is gone for January, and the final is one
+game between two teams - a run that has spent both of them cannot finish
+however well it has picked. A pool can lift that at the regular season's end
+(`rules.freshPlayoffs`): its rounds then spend teams of their own, the board
+keeps two spent sets (`spentFor` in `core/plan.js`), and the search prices
+nothing the regular season spends for January (`freshTerminal` in
+`core/recommend.js`). A round is picked from everyone playing in it, so a
+college pool narrowed to the SEC can still take Notre Dame in the bracket.
+
+**Doubles, then singles.** A two-pick pool can stop taking two after its first
+N weeks (`rules.doubleWeeks`, counted from the start of the run; `picksFor` in
+`core/rules.js` says what any week takes). The board gives each week its own
+number of slots, every week in a search request carries its own `slots`, and
+each playoff round its own `picks` - the usual shape for a college pool is
+doubles through the regular season and one a round after it. The sheets stop
+the count where the pool's teams would run out (`budgetOf` in `ui/settings.js`),
+counting the regular season only: a round picks from the bracket.
+
+**The college bracket** is the NFL's problem on a smaller, fixed draw: twelve
+teams, seeds five to eight hosting the first round, the top four waiting in
+the quarterfinals, and nothing re-seeded (`CFP_BRACKET`). Every game after the
+first round is a bowl, at a neutral site. Its field cannot be tallied from
+results the way the NFL's is - it is a committee's ranking, and the schedule
+here holds only the pool's own conferences - so before Selection Day it is
+drawn from the ratings, each one shaken by a spread that narrows as the
+season is played (`simulateCfpFields`), and from Selection Day it is the
+committee's twelve, written into `odds.json` `playoffs.seeds` by hand. Bowl
+games are played on the playoff's days, so the refresh job only takes a
+college game as a round's when the bracket allows that pairing in that round
+(`cfpCanMeet`); with no seeds written in, it finds none.
 
 **Where the games come from.** Nobody can write a playoff round into
 `schedule.json` in the spring, so the refresh job reads each round off the
@@ -591,7 +622,8 @@ desktop before the bracket is set and a few milliseconds after, when there is
 one field. `scripts/validate-playoffs.mjs` checks the solver against brackets
 small enough to work out by hand, the seeding against the posted games, the
 feed against dates, and the board end to end through a wild card round and
-into the divisional one.
+into the divisional one; `scripts/validate-cfp.mjs` does the same for the
+college bracket, the doubles that stop and the fresh slate.
 
 ## How the ratings learn
 

@@ -22,6 +22,7 @@ import {
   slotKey,
   sameEntry,
   searchesSettled,
+  seasonFacts,
   weekNamesOf,
 } from "./core/plan.js";
 import { poolStanding } from "./core/standing.js";
@@ -545,6 +546,11 @@ async function startingNow(kinds) {
     const odds = await loadJson("odds.json", POOL_KINDS[id].sport).catch(() => null);
     const week = Number(odds?.currentWeek);
     if (Number.isInteger(week) && week > 1) rules[id] = { startWeek: week };
+    // Made once the regular season is over, a pool plays what is left of the
+    // season - the playoffs, to the final - rather than the one round it was
+    // made in.
+    const { endWeek, weeks } = POOL_KINDS[id].rules;
+    if (rules[id] && week > endWeek && weeks > week) rules[id].endWeek = weeks;
   }
   return rules;
 }
@@ -577,10 +583,10 @@ function ensureSeasons() {
             weeks: plan.weeks.map((entry) => entry.week),
             names: Object.fromEntries(Object.entries(names).map(([at, name]) => [at, name.short])),
             currentWeek: Number.isInteger(week) && week > 1 ? week : 1,
-            totalTeams: Object.values(teams.conferences ?? {}).reduce(
-              (count, roster) => count + Object.keys(roster).length,
-              0,
-            ),
+            // How many teams it has and in which conferences, and which of its
+            // weeks are playoff rounds: what bounds the picks a week, and
+            // whether the sheet asks about conferences and the playoffs.
+            ...seasonFacts(plan, teams),
           },
         ];
       } catch {

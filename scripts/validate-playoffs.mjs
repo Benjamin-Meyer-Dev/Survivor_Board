@@ -329,7 +329,12 @@ const boardFor = (rules, picks = {}, feed = atKickoff(odds)) => {
 assert.equal(mergeRules(POOL_KINDS["nfl-win"].rules, { endWeek: 22 }).endWeek, 22);
 assert.equal(mergeRules(POOL_KINDS["nfl-lose"].rules, { endWeek: 20 }).endWeek, 20);
 assert.equal(mergeRules(POOL_KINDS["nfl-win"].rules, null).endWeek, 18, "by default, week 18");
-assert.equal(mergeRules(POOL_KINDS["cfb-win"].rules, { endWeek: 22 }).endWeek, 13);
+assert.equal(
+  mergeRules(POOL_KINDS["cfb-win"].rules, { endWeek: 22 }).endWeek,
+  17,
+  "a college pool's calendar runs to the national championship, week 17",
+);
+assert.equal(mergeRules(POOL_KINDS["cfb-win"].rules, null).endWeek, 13, "by default, week 13");
 assert.ok(
   !("weeks" in mergeRules(POOL_KINDS["nfl-win"].rules, { endWeek: 22 })),
   "and the calendar's length is no rule a pool stores",

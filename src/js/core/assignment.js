@@ -164,7 +164,9 @@ export function assignPath({ weeks, burned, picksPerWeek = 2, weightOf = null })
         return option ? [option.opponent] : [];
       }),
     );
-    const open = picksPerWeek - fixed.length;
+    // A week that names its own count (`slots`, see slotsOf in
+    // core/recommend.js) takes that many; the rest take the pool's.
+    const open = (Number.isInteger(week.slots) ? week.slots : picksPerWeek) - fixed.length;
     for (let slot = 0; slot < open; slot += 1) {
       const row = new Array(teams.length).fill(FORBIDDEN);
       for (const option of week.options) {

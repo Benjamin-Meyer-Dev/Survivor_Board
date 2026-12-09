@@ -1,5 +1,13 @@
 /**
- * The NFL postseason, for a pool that plays on into it.
+ * The postseason - the NFL's or the College Football Playoff's - for a pool
+ * that plays on into it.
+ *
+ * Written for the NFL first, and most of what follows says so; the college
+ * bracket is the same problem on a smaller, fixed draw (FORMATS, CFP_BRACKET).
+ * Its field cannot be tallied from records the way the NFL's can, so before
+ * Selection Day it is drawn from the ratings (simulateCfpFields), and after it
+ * it is the committee's twelve, written in by hand (validCfpSeeds). In either
+ * bracket a round can be picked from anyone playing in it.
  *
  * A regular week is a list of games the schedule fixed in the spring. A playoff
  * round is not: who plays in it is decided by the round before, and before the
@@ -48,8 +56,11 @@
 import { seededRandom } from "./scenarios.js";
 import { projectSpread, winProbFromSpread } from "./probability.js";
 
-/** The rounds, in the order they are played. A plan's playoff week names one. */
+/** The NFL's rounds, in the order they are played. A plan's playoff week names one. */
 export const ROUND_ORDER = Object.freeze(["wildcard", "divisional", "conference", "superbowl"]);
+
+/** The College Football Playoff's, likewise. */
+export const CFP_ROUND_ORDER = Object.freeze(["cfpfirst", "cfpquarter", "cfpsemi", "cfpfinal"]);
 
 /** What each round is called: on its own, on a tag, and in a sentence. */
 export const ROUND_NAMES = Object.freeze({
@@ -57,12 +68,106 @@ export const ROUND_NAMES = Object.freeze({
   divisional: { name: "Divisional", short: "DIV", phrase: "the Divisional round" },
   conference: { name: "Conference", short: "CONF", phrase: "the Conference round" },
   superbowl: { name: "Super Bowl", short: "SB", phrase: "the Super Bowl" },
+  cfpfirst: { name: "First Round", short: "R1", phrase: "the playoff's first round" },
+  cfpquarter: { name: "Quarterfinal", short: "QF", phrase: "the quarterfinals" },
+  cfpsemi: { name: "Semifinal", short: "SF", phrase: "the semifinals" },
+  cfpfinal: { name: "Title Game", short: "NC", phrase: "the national championship" },
 });
+
+/**
+ * The two brackets a pool can play on into, by what their rounds are called:
+ * the order the rounds come in, how many games each holds, and which are
+ * played at a neutral site. The NFL's re-seeds after every round and plays
+ * only its final away from home; the college playoff's is fixed from
+ * Selection Day - seeds five to eight host the first round, and every game
+ * after it is a bowl.
+ */
+export const FORMATS = Object.freeze({
+  nfl: Object.freeze({
+    id: "nfl",
+    rounds: ROUND_ORDER,
+    games: Object.freeze({ wildcard: 6, divisional: 4, conference: 2, superbowl: 1 }),
+    neutral: Object.freeze(["superbowl"]),
+  }),
+  cfp: Object.freeze({
+    id: "cfp",
+    rounds: CFP_ROUND_ORDER,
+    games: Object.freeze({ cfpfirst: 4, cfpquarter: 4, cfpsemi: 2, cfpfinal: 1 }),
+    neutral: Object.freeze(["cfpquarter", "cfpsemi", "cfpfinal"]),
+  }),
+});
+
+/** The bracket a round belongs to, or null for a name neither knows. */
+export function formatOf(round) {
+  return Object.values(FORMATS).find((format) => format.rounds.includes(round)) ?? null;
+}
+
+/** Whether a round is played at a neutral site, whatever the feed calls home. */
+export function isNeutralRound(round) {
+  return Boolean(formatOf(round)?.neutral.includes(round));
+}
 
 const CONFERENCES = ["AFC", "NFC"];
 
 /** Teams per conference in the bracket. */
 const SEEDS = 7;
+
+/** Teams in the college playoff, seeded one to twelve. */
+const CFP_SEEDS = 12;
+
+/**
+ * The college bracket as it is drawn on Selection Day, by position (seed less
+ * one): each round's games, each game two sides, and a side every position
+ * the winner of it can come from. Seeds one to four sit out the first round
+ * and meet its winners - one the eight/nine game, four the five/twelve, two the
+ * seven/ten, three the six/eleven - and the semifinals pair the one and four
+ * lines and the two and three lines. Nothing is re-seeded.
+ */
+const CFP_BRACKET = Object.freeze([
+  [
+    [[4], [11]],
+    [[5], [10]],
+    [[6], [9]],
+    [[7], [8]],
+  ],
+  [
+    [[0], [7, 8]],
+    [[3], [4, 11]],
+    [[1], [6, 9]],
+    [[2], [5, 10]],
+  ],
+  [
+    [
+      [0, 7, 8],
+      [3, 4, 11],
+    ],
+    [
+      [1, 6, 9],
+      [2, 5, 10],
+    ],
+  ],
+  [
+    [
+      [0, 7, 8, 3, 4, 11],
+      [1, 6, 9, 2, 5, 10],
+    ],
+  ],
+]).map((games) => games.map(([a, b]) => [maskOfPositions(a), maskOfPositions(b)]));
+
+function maskOfPositions(list) {
+  return list.reduce((mask, at) => mask | (1 << at), 0);
+}
+
+/**
+ * How much the college field's ratings are shaken before it is drawn, in
+ * points, by regular-season weeks still to play: wide in September, when a
+ * rating is a guess at who will be playing in December, and narrow once the
+ * season is done and only the committee's reading of it is left to guess.
+ */
+const CFP_FIELD_SPREAD = Object.freeze({ floor: 3, perWeek: 0.75, ceiling: 10 });
+
+/** Rated teams a college field is drawn from, best first: nobody further down makes twelve. */
+const CFP_CONTENDERS = 40;
 
 /**
  * Regular seasons played out to seed the field, before the bracket is set.
@@ -221,6 +326,81 @@ export function simulateFields({ teams, regular, count = FIELD_COUNT, seed = FIE
 }
 
 /**
+ * Whether a college seeding is usable: twelve distinct teams in seed order,
+ * each one the ratings know. The committee's bracket cannot be read off the
+ * feed - bowl games are played the same days as the playoff's - so it is
+ * written in by hand on Selection Day (odds.json `playoffs.seeds`) and trusted
+ * only in this shape.
+ */
+export function validCfpSeeds(seeds, rating) {
+  if (!Array.isArray(seeds) || seeds.length !== CFP_SEEDS) return false;
+  const seen = new Set();
+  for (const team of seeds) {
+    if (typeof team !== "string" || seen.has(team) || !Number.isFinite(rating?.[team]))
+      return false;
+    seen.add(team);
+  }
+  return true;
+}
+
+/**
+ * College fields the committee might pick, before it has.
+ *
+ * The committee's twelve cannot be worked out the way the NFL's seven can be
+ * tallied: it is a ranking by people, and the schedule here carries only the
+ * games the pool's own conferences play. So a field is drawn from the ratings,
+ * which the refresh job fits to every result and line it sees: each contender's
+ * rating shaken by `spread` points, the best twelve taken and seeded in that
+ * order. An outline of the committee, not its rules - no conference champion is
+ * guaranteed a place - and the bracket replaces it the day it is announced.
+ *
+ * @param {object} args
+ * @param {Object<string,number>} args.rating Contenders' ratings.
+ * @param {number} args.spread Points of noise on each rating.
+ * @returns {Array<{seeds:string[], weight:number}>} Identical fields merged.
+ */
+export function simulateCfpFields({ rating, spread, count = FIELD_COUNT, seed = FIELD_SEED }) {
+  const names = Object.keys(rating)
+    .filter((team) => Number.isFinite(rating[team]))
+    .sort();
+  if (names.length < CFP_SEEDS) return [];
+  const merged = new Map();
+  for (let run = 0; run < count; run += 1) {
+    const random = seededRandom(seed + run * 7919);
+    const scored = names
+      .map((team) => ({ team, score: rating[team] + spread * normal(random) }))
+      .sort((a, b) => b.score - a.score || a.team.localeCompare(b.team));
+    const seeds = scored.slice(0, CFP_SEEDS).map((entry) => entry.team);
+    const key = seeds.join(",");
+    const held = merged.get(key);
+    if (held) held.weight += 1 / count;
+    else merged.set(key, { seeds, weight: 1 / count });
+  }
+  return [...merged.values()];
+}
+
+/** How wide a college field's draw is, with this many regular weeks still to play. */
+export function cfpFieldSpread(weeksLeft) {
+  const { floor, perWeek, ceiling } = CFP_FIELD_SPREAD;
+  return Math.min(ceiling, floor + perWeek * Math.max(0, weeksLeft));
+}
+
+/** The contenders a college field is drawn from: the best-rated, enough of them. */
+export function cfpContenders(rating) {
+  return Object.keys(rating)
+    .filter((team) => Number.isFinite(rating[team]))
+    .sort((a, b) => rating[b] - rating[a] || a.localeCompare(b))
+    .slice(0, CFP_CONTENDERS);
+}
+
+/** A standard normal draw from a seeded uniform one (Box-Muller). */
+function normal(random) {
+  const u = Math.max(random(), 1e-12);
+  const v = random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+/**
  * The postseason a board's search plans around, from the plain data the board
  * hands over (core/plan.js postseasonSpec) and the state of the entry.
  *
@@ -253,18 +433,33 @@ export function postseasonFor(
 const built = [];
 
 function buildPostseason(spec, { model, objective, picksPerWeek, fixed, from, fieldCount }) {
-  const rounds = ROUND_ORDER.map((round) => spec.rounds.find((entry) => entry.round === round));
+  const format = FORMATS[spec.format] ?? FORMATS.nfl;
+  const college = format.id === "cfp";
+  const rounds = format.rounds.map((round) => spec.rounds.find((entry) => entry.round === round));
   const runRounds = rounds.map((entry, k) => ({ entry, k })).filter(({ entry }) => entry?.inRun);
   if (runRounds.length === 0) return null;
   const lastK = runRounds.at(-1).k;
   // A round in the run that is already behind the plan is history: its picks
   // are spent and its games are results, so it is played as chance.
   const firstPick = runRounds.find(({ entry }) => entry.week >= from)?.k ?? lastK + 1;
+  // How many picks each round takes: the pool's count, or the round's own
+  // where a pool's doubles stop before it (picksFor in core/rules.js).
+  const picksAt = rounds.map((entry) =>
+    Number.isInteger(entry?.picks) ? entry.picks : picksPerWeek,
+  );
 
-  const fields =
-    spec.seeds && validSeeds(spec.seeds, spec.teams)
+  const fields = college
+    ? validCfpSeeds(spec.seeds, spec.rating)
+      ? [{ seeds: spec.seeds, weight: 1 }]
+      : simulateCfpFields({
+          rating: spec.rating ?? {},
+          spread: cfpFieldSpread(spec.weeksLeft ?? 0),
+          count: fieldCount,
+        })
+    : spec.seeds && validSeeds(spec.seeds, spec.teams)
       ? [{ seeds: spec.seeds, weight: 1 }]
       : simulateFields({ teams: spec.teams, regular: spec.regular ?? [], count: fieldCount });
+  if (fields.length === 0) return null;
 
   // Every posted playoff game, by week and by the pair, for its line and its result.
   const posted = new Map();
@@ -280,7 +475,7 @@ function buildPostseason(spec, { model, objective, picksPerWeek, fixed, from, fi
   const projectedHomeWin = (k, home, away) => {
     const id = `${k}|${home}|${away}`;
     if (projected.has(id)) return projected.get(id);
-    const neutral = rounds[k]?.round === "superbowl";
+    const neutral = format.neutral.includes(rounds[k]?.round);
     const weeksAhead = Math.max(0, (rounds[k]?.week ?? 0) - (spec.currentWeek ?? 0));
     const spread = projectSpread(
       spec.rating?.[home] ?? 0,
@@ -296,12 +491,13 @@ function buildPostseason(spec, { model, objective, picksPerWeek, fixed, from, fi
   const solvers = fields.map(({ seeds, weight }) => ({
     weight,
     solver: fieldSolver({
-      seeds: [...seeds.AFC, ...seeds.NFC],
+      seeds: college ? seeds : [...seeds.AFC, ...seeds.NFC],
+      bracket: college ? CFP_RULES : NFL_RULES,
       rounds,
       posted,
       projectedHomeWin,
       objective,
-      picksPerWeek,
+      picksAt,
       firstPick,
       lastK,
       fixed,
@@ -403,25 +599,114 @@ function buildPostseason(spec, { model, objective, picksPerWeek, fixed, from, fi
 }
 
 /**
+ * How the NFL's bracket pairs a round's survivors. Positions 0-6 are the AFC's
+ * seeds one to seven and 7-13 the NFC's.
+ */
+const NFL_RULES = Object.freeze({
+  pairs(k, alive) {
+    const living = (from) => {
+      const out = [];
+      for (let seed = 0; seed < SEEDS; seed += 1) {
+        if (alive & (1 << (from + seed))) out.push(from + seed);
+      }
+      return out;
+    };
+    const pairs = [];
+    if (k === 3) {
+      const [afc] = living(0);
+      const [nfc] = living(SEEDS);
+      if (afc !== undefined && nfc !== undefined) pairs.push([afc, nfc]);
+      return pairs;
+    }
+    for (const from of [0, SEEDS]) {
+      const list = living(from);
+      if (k === 0) {
+        // The top seed sits out; two plays seven, three six, four five.
+        for (const [a, b] of [
+          [1, 6],
+          [2, 5],
+          [3, 4],
+        ]) {
+          if (alive & (1 << (from + a)) && alive & (1 << (from + b))) {
+            pairs.push([from + a, from + b]);
+          }
+        }
+      } else {
+        // Re-seeded: the best seed left hosts the worst, and so inwards.
+        for (let i = 0, j = list.length - 1; i < j; i += 1, j -= 1) pairs.push([list[i], list[j]]);
+      }
+    }
+    return pairs;
+  },
+  /** Whether two positions could meet in a round: the Super Bowl across, the rest within. */
+  canMeet(k, a, b) {
+    const sameConference = a < SEEDS === b < SEEDS;
+    return (k === 3) !== sameConference;
+  },
+});
+
+/**
+ * How the college bracket pairs a round's survivors (CFP_BRACKET): each game
+ * is whoever is left on either side of it. The better seed is the first side,
+ * which is the host in the first round and nothing but an order after it.
+ */
+const CFP_RULES = Object.freeze({
+  pairs(k, alive) {
+    const pairs = [];
+    for (const [sideA, sideB] of CFP_BRACKET[k] ?? []) {
+      const a = lowestBit(alive & sideA);
+      const b = lowestBit(alive & sideB);
+      if (a >= 0 && b >= 0) pairs.push([a, b]);
+    }
+    return pairs;
+  },
+  canMeet(k, a, b) {
+    return (CFP_BRACKET[k] ?? []).some(
+      ([sideA, sideB]) =>
+        (((sideA >> a) & 1) === 1 && ((sideB >> b) & 1) === 1) ||
+        (((sideA >> b) & 1) === 1 && ((sideB >> a) & 1) === 1),
+    );
+  },
+});
+
+/** The lowest position in a mask, or -1 for none. */
+function lowestBit(mask) {
+  return mask ? 31 - Math.clz32(mask & -mask) : -1;
+}
+
+/**
+ * Whether two teams could meet in a round of a college bracket, by their seed
+ * positions (seed less one). For the refresh job, which is told a game from a
+ * bowl played the same day only by whether the bracket allows it.
+ */
+export function cfpCanMeet(k, a, b) {
+  return CFP_RULES.canMeet(k, a, b);
+}
+
+/**
  * One field's bracket, solved.
  *
- * Positions 0-6 are the AFC's seeds one to seven and 7-13 the NFC's. A state is
- * the round, who is still alive and which of the living have been spent; dead
- * teams cannot be picked, so what was spent on them stops mattering.
+ * Positions are the field's seeds, in the order `bracket` reads them (NFL_RULES
+ * or CFP_RULES). A state is the round, who is still alive and which of the
+ * living have been spent; dead teams cannot be picked, so what was spent on
+ * them stops mattering.
  */
 function fieldSolver({
   seeds,
+  bracket,
   rounds,
   posted,
   projectedHomeWin,
   objective,
-  picksPerWeek,
+  picksAt,
   firstPick,
   lastK,
   fixed,
 }) {
   const position = new Map(seeds.map((team, at) => [team, at]));
   const ALL = (1 << seeds.length) - 1;
+  // Room for every set of survivors, so a round and its survivors make one key.
+  const SPAN = 1 << seeds.length;
   const losers = objective === "lose";
   const roundsHeld = new Map();
 
@@ -443,39 +728,7 @@ function fieldSolver({
 
   /** The round's games for who is alive: the bracket's, or the posted ones. */
   function pairsFor(k, alive) {
-    const living = (from) => {
-      const out = [];
-      for (let seed = 0; seed < SEEDS; seed += 1) {
-        if (alive & (1 << (from + seed))) out.push(from + seed);
-      }
-      return out;
-    };
-    let pairs = [];
-    if (k === 3) {
-      const [afc] = living(0);
-      const [nfc] = living(SEEDS);
-      if (afc !== undefined && nfc !== undefined) pairs = [[afc, nfc]];
-    } else {
-      for (const from of [0, SEEDS]) {
-        const list = living(from);
-        if (k === 0) {
-          // The top seed sits out; two plays seven, three six, four five.
-          for (const [a, b] of [
-            [1, 6],
-            [2, 5],
-            [3, 4],
-          ]) {
-            if (alive & (1 << (from + a)) && alive & (1 << (from + b))) {
-              pairs.push([from + a, from + b]);
-            }
-          }
-        } else {
-          // Re-seeded: the best seed left hosts the worst, and so inwards.
-          for (let i = 0, j = list.length - 1; i < j; i += 1, j -= 1)
-            pairs.push([list[i], list[j]]);
-        }
-      }
-    }
+    let pairs = bracket.pairs(k, alive);
     // A round that has been posted is played as posted. Where the posted games
     // are not the bracket's - a seed guessed wrong - the posting wins.
     const games = posted.get(rounds[k]?.week);
@@ -529,7 +782,7 @@ function fieldSolver({
    * lookups at all.
    */
   function roundOf(k, alive) {
-    const id = k * 16384 + alive;
+    const id = k * SPAN + alive;
     const held = roundsHeld.get(id);
     if (held) return held;
     const games = pairsFor(k, alive);
@@ -578,8 +831,7 @@ function fieldSolver({
     if (k >= firstPick) {
       for (let a = 0; a < seeds.length; a += 1) {
         for (let b = a + 1; b < seeds.length; b += 1) {
-          const sameConference = a < SEEDS === b < SEEDS;
-          if ((k === 3) === sameConference) continue;
+          if (!bracket.canMeet(k, a, b)) continue;
           const p = homeWin(k, a, b);
           best = Math.max(best, p, 1 - p);
         }
@@ -648,7 +900,7 @@ function fieldSolver({
       }
     }
     singles.sort((a, b) => b.chance - a.chance);
-    const need = Math.min(picksPerWeek, games.length);
+    const need = Math.min(picksAt[k] ?? 1, games.length);
     let sets = singles;
     let width = SINGLE_WIDTH;
     if (need > 1) {
@@ -832,7 +1084,7 @@ function fieldSolver({
       const seen = new Set();
       const visit = (round, used) => {
         used &= round.alive;
-        const key = (round.k * 16384 + round.alive) * 16384 + used;
+        const key = (round.k * SPAN + round.alive) * SPAN + used;
         if (seen.has(key)) return;
         seen.add(key);
         if (!picking(round)) {

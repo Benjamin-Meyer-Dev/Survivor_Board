@@ -22,7 +22,7 @@ import { CONFIG } from "../src/js/config.js";
 import { buildBoard } from "../src/js/core/plan.js";
 import { SPORTS, SPORT_IDS } from "../src/js/sports.js";
 import { objectiveOf } from "../src/js/core/objective.js";
-import { ROUND_ORDER } from "../src/js/core/playoffs.js";
+import { formatOf } from "../src/js/core/playoffs.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -81,13 +81,14 @@ async function validate(league) {
   const rounds = plan.weeks.filter((week) => week.round !== undefined);
   const regular = plan.weeks.filter((week) => week.round === undefined);
   const lastRegular = Math.max(0, ...regular.map((week) => week.week));
+  // Every round is one bracket's - the NFL's or the college playoff's - and
+  // the same bracket as the first one.
+  const format = formatOf(rounds[0]?.round);
+  const order = format?.rounds ?? [];
   rounds.forEach((week, index) => {
-    if (!ROUND_ORDER.includes(week.round)) {
+    if (!order.includes(week.round)) {
       failures.push(`week ${week.week}: "${week.round}" is not a playoff round`);
-    } else if (
-      index > 0 &&
-      ROUND_ORDER.indexOf(week.round) <= ROUND_ORDER.indexOf(rounds[index - 1].round)
-    ) {
+    } else if (index > 0 && order.indexOf(week.round) <= order.indexOf(rounds[index - 1].round)) {
       failures.push(`week ${week.week}: ${week.round} is out of order`);
     }
     if (week.week <= lastRegular) {

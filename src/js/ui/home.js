@@ -626,7 +626,10 @@ function wireSheets(sheets) {
     const kind = control?.closest("[data-pool]")?.dataset.pool;
     const season = kind && seasonOf(kind);
     if (!control || !season) return;
-    createDrafts.set(kind, stepDraft(draftFor(kind, season), control, season.weeks));
+    createDrafts.set(
+      kind,
+      stepDraft(draftFor(kind, season), control, season.weeks, calendarFor(season)),
+    );
     paintCreateRules(create, control);
   });
   create.addEventListener("submit", (event) => {
@@ -799,9 +802,31 @@ function draftFor(kind, season) {
   const held = createDrafts.get(kind);
   if (held) return held;
   const start = season.currentWeek > 1 ? { startWeek: season.currentWeek } : null;
+  // Made once the regular season is over, a pool plays what is left of the
+  // season - the playoffs, to the final - as startingNow in app.js has it.
+  if (start && start.startWeek > POOL_KINDS[kind].rules.endWeek) {
+    start.endWeek = season.weeks.at(-1);
+  }
   const fresh = onlyEditable(mergeRules(POOL_KINDS[kind].rules, start, season.weeks));
   createDrafts.set(kind, fresh);
   return fresh;
+}
+
+/**
+ * A season as the rule controls read it (ruleGroups and stepDraft in
+ * ui/settings.js): its calendar and what its weeks are called, and what bounds
+ * a pool's rules - its playoff rounds, the conferences it can be narrowed to
+ * and how many teams it has (ensureSeasons in app.js).
+ */
+function calendarFor(season) {
+  return {
+    season: season.weeks,
+    weekName: (week) => season.names?.[week] ?? String(week),
+    totalTeams: season.totalTeams,
+    playoffWeeks: season.playoffWeeks ?? [],
+    conferenceChoices: season.conferenceChoices ?? null,
+    conferenceTeams: season.conferenceTeams ?? null,
+  };
 }
 
 /**
@@ -861,16 +886,12 @@ function fillCreateRules(form, box) {
       .map((kind) => {
         const season = seasonOf(kind);
         const rules = draftFor(kind, season);
-        const weekName = (week) => season.names?.[week] ?? String(week);
+        const calendar = calendarFor(season);
+        const { weekName } = calendar;
         const run = season.weeks.filter((week) => week >= rules.startWeek && week <= rules.endWeek);
         return `<section class="home__pool-rules" data-key="${kind}" data-pool="${kind}">
           ${named ? `<p class="home__label">${escapeHtml(POOL_KINDS[kind].label)}</p>` : ""}
-          ${ruleGroups(rules, {
-            season: season.weeks,
-            weekName,
-            totalTeams: season.totalTeams,
-            scope: `${kind}-`,
-          })}
+          ${ruleGroups(rules, { ...calendar, scope: `${kind}-` })}
           ${
             rules.buyBacks > 0
               ? group({

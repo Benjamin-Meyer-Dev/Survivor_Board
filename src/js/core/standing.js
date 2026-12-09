@@ -20,7 +20,7 @@
 
 import { advanceResult } from "./objective.js";
 import { lineKey, slotKey } from "./plan.js";
-import { mergeRules } from "./rules.js";
+import { mergeRules, picksFor } from "./rules.js";
 import { survival } from "./survival.js";
 
 /**
@@ -55,7 +55,7 @@ export function poolStanding({ plan, odds, entry, objective }) {
   const picks = [];
 
   for (let week = rules.startWeek; week <= rules.endWeek; week += 1) {
-    for (let slot = 0; slot < rules.picksPerWeek; slot += 1) {
+    for (let slot = 0; slot < picksFor(rules, week); slot += 1) {
       const settled = settledPick(week, slot, { rules, entry, odds, authored });
       if (settled) picks.push(settled);
     }

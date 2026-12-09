@@ -7,8 +7,10 @@
  * open it, and the name is edited in place there; taking the pool or the
  * league down sits with them, since all three are about the league itself
  * rather than about how it is played. Those stay put. Only the rules scroll -
- * which weeks of the season it runs over, how many picks a week, how many buy
- * backs, and which weeks a buy back can cover. Native dialog, so the focus
+ * which weeks of the season it runs over, how many picks a week and for how
+ * many of those weeks, which conferences a college season picks from, whether
+ * the playoffs carry the regular season's picks over, how many buy backs, and
+ * which weeks a buy back can cover. Native dialog, so the focus
  * trap, the backdrop, Esc and the top layer are the platform's rather than
  * three hundred lines of ours.
  *
@@ -37,6 +39,7 @@ import {
   sameRules,
   onlyEditable,
   coverWeeks,
+  picksFor,
 } from "../core/rules.js";
 import { formatCode, joinLink } from "../core/code.js";
 import { escapeHtml } from "../core/format.js";
@@ -286,7 +289,7 @@ function buildSheet(root) {
     }
     const control = event.target.closest("[data-rule]");
     if (!control || !draft) return;
-    draft = stepDraft(draft, control, current.board.seasonWeeks);
+    draft = stepDraft(draft, control, current.board.seasonWeeks, calendarOf(current.board));
     paint(root, control);
   });
 
@@ -457,18 +460,28 @@ function paint(root, keep = null) {
   // Which weeks a buy back can cover is a question only once there is one: a
   // pool that grants none has nothing to put in the row, and an empty row of
   // pills reads as a rule left unset rather than as one that does not apply.
+  // The same goes for the other groups that come and go (ruleGroups): each is
+  // noted with what follows it, so one on its way out can leave from its place.
   const wantsWeeks = rules.buyBacks > 0;
-  const hadWeeks = body.querySelector('[data-key="buyBackWeeks"]');
+  const comesAndGoes = ["doubleWeeks", "conferences", "freshPlayoffs", "buyBackWeeks"];
+  const had = new Map(
+    comesAndGoes
+      .map((key) => body.querySelector(`[data-key="${key}"]`))
+      .filter(Boolean)
+      .map((node) => [node.dataset.key, { node, next: node.nextElementSibling?.dataset.key }]),
+  );
+  const hadWeeks = had.get("buyBackWeeks")?.node ?? null;
 
   // A week by what the calendar calls it: its number, or a playoff round's
   // short name - a pool that ends at the Super Bowl ends at "SB", not at 22.
-  const weekName = (week) => board.weekNames?.[week]?.short ?? String(week);
+  const calendar = calendarOf(board);
+  const { weekName } = calendar;
 
   // No control for what a pick has to do: that is the kind of pool this is,
   // fixed when the league was made and named in the title above.
   reconcile(
     body,
-    `${ruleGroups(rules, { season, weekName, totalTeams: board.totalTeams })}
+    `${ruleGroups(rules, calendar)}
     ${
       wantsWeeks
         ? group({
@@ -486,19 +499,25 @@ function paint(root, keep = null) {
   const weeksBox = body.querySelector("[data-weeks]");
   if (weeksBox) paintWeeks(weeksBox, weeks, rules, open && Boolean(hadWeeks), weekName);
 
-  // The group arriving with the pool's first buy back, and leaving with its
-  // last. Only in an open sheet: on the way in the whole sheet is arriving,
-  // and a group growing inside a sheet that is itself rising is two moves
-  // where the person made one.
+  // A group arriving with the rule that asks for it - the pool's first buy
+  // back, its second pick a week, a run that reaches the playoffs - and
+  // leaving with it. Only in an open sheet: on the way in the whole sheet is
+  // arriving, and a group growing inside a sheet that is itself rising is two
+  // moves where the person made one.
   if (open && !prefersReducedMotion()) {
-    if (wantsWeeks && !hadWeeks) grow(body.querySelector('[data-key="buyBackWeeks"]'));
-    // reconcile has already taken it off the page, so it goes back on to leave
-    // - at the foot of the body, which is where it was. Without its key: it is
-    // a group on its way out, and the next paint must build a new one rather
-    // than pick this one up half shrunk.
-    else if (!wantsWeeks && hadWeeks) {
-      delete hadWeeks.dataset.key;
-      shrink(body.appendChild(hadWeeks));
+    for (const key of comesAndGoes) {
+      const now = body.querySelector(`[data-key="${key}"]`);
+      const was = had.get(key);
+      if (now && !was) grow(now);
+      // reconcile has already taken it off the page, so it goes back on to
+      // leave - before whatever followed it, which is where it was. Without its
+      // key: it is a group on its way out, and the next paint must build a new
+      // one rather than pick this one up half shrunk.
+      else if (!now && was) {
+        delete was.node.dataset.key;
+        const after = was.next ? body.querySelector(`[data-key="${was.next}"]`) : null;
+        shrink(body.insertBefore(was.node, after));
+      }
     }
   }
 
@@ -529,18 +548,22 @@ function paint(root, keep = null) {
 }
 
 /**
- * A pool's rules after one of their controls is used: a stepper's step or a
- * buy back week's pill (`data-rule` and `data-value` on the control). The
- * settings sheet and the new-league sheet (ui/home.js) both step their drafts
- * through here, so a rule set when a league is made is held to the same
- * bounds as one changed afterwards.
+ * A pool's rules after one of their controls is used: a stepper's step, a buy
+ * back week's pill, a conference's pill or one of the playoffs' two
+ * (`data-rule` and `data-value` on the control). The settings sheet and the
+ * new-league sheet (ui/home.js) both step their drafts through here, so a rule
+ * set when a league is made is held to the same bounds as one changed
+ * afterwards.
  *
  * @param {object} rules The draft, as onlyEditable gives it.
  * @param {HTMLElement} control
  * @param {number[]} seasonWeeks Every week the calendar has.
+ * @param {object|null} [calendar] What ruleGroups is given: with it, a draft
+ *   that asks for more teams than the pool has (budgetOf) gives up doubles,
+ *   latest first, until it fits.
  * @returns {object} The next draft; the one given is left alone.
  */
-export function stepDraft(rules, control, seasonWeeks) {
+export function stepDraft(rules, control, seasonWeeks, calendar = null) {
   const { rule, value } = control.dataset;
   const next = { ...rules, buyBackWeeks: [...(rules.buyBackWeeks ?? [])] };
 
@@ -550,6 +573,15 @@ export function stepDraft(rules, control, seasonWeeks) {
     if (weeks.has(week)) weeks.delete(week);
     else weeks.add(week);
     next.buyBackWeeks = [...weeks];
+  } else if (rule === "conferences") {
+    // A pool picks from at least one: the last one lit stays lit.
+    const lit = new Set(next.conferences ?? []);
+    if (!lit.has(value)) lit.add(value);
+    else if (lit.size > 1) lit.delete(value);
+    const order = calendar?.conferenceChoices ?? [...lit];
+    next.conferences = order.filter((conference) => lit.has(conference));
+  } else if (rule === "freshPlayoffs") {
+    next.freshPlayoffs = value === "1";
   } else {
     next[rule] = Number(value);
   }
@@ -567,22 +599,51 @@ export function stepDraft(rules, control, seasonWeeks) {
   // second set of them written out here. A week dropped by a narrowed run is
   // dropped for good, and so is a count left with no week to spend itself in:
   // the pills and the number show what is left, so nothing is hidden.
-  return onlyEditable(mergeRules(next, next, seasonWeeks));
+  const merged = onlyEditable(mergeRules(next, next, seasonWeeks));
+
+  // And the teams: two picks a week through a whole run can ask for more than
+  // the pool has - a full NFL season, or a college pool narrowed to one
+  // conference - so the doubles stop where the teams would run out, and the
+  // stepper shows where that is. Never below one week: a pool with no room
+  // for any was never offered two (ruleGroups).
+  if (calendar && merged.picksPerWeek >= 2) {
+    const { run, maxDoubles } = budgetOf(merged, calendar);
+    const doubles = merged.doubleWeeks ?? run.length;
+    if (maxDoubles >= 1 && doubles > maxDoubles) {
+      merged.doubleWeeks = maxDoubles >= run.length ? null : maxDoubles;
+    }
+  }
+  return merged;
 }
 
 /**
- * The run and the counts as steppers - start week, end week, picks a week and
- * buy backs - for either sheet that sets a pool's rules (this one, and the
- * new-league sheet in ui/home.js). Buy back weeks are the caller's: this sheet
- * keys and animates their pills, and the new-league sheet draws them plain.
+ * The rules as controls, for either sheet that sets a pool's rules (this one,
+ * and the new-league sheet in ui/home.js): the run and the counts as steppers
+ * - start week, end week, picks a week, how many weeks take two, buy backs -
+ * and as pills the conferences a college regular season picks from and
+ * whether the playoffs carry the regular season's picks over. Buy back weeks
+ * are the caller's: this sheet keys and animates their pills, and the
+ * new-league sheet draws them plain.
+ *
+ * A group that only applies some of the time is only there then: how many
+ * weeks take two, once a week takes two; the conferences, where the season
+ * has a choice of them and the run has a regular week to use it in; the
+ * playoffs' slate, where the run has both a regular week and a round.
  *
  * @param {object} rules The draft.
  * @param {{season:number[], weekName:(week:number)=>string, totalTeams:number,
- *          scope?:string}} calendar `scope` keys the groups apart where one
- *   sheet holds the rules of more than one pool.
+ *          scope?:string, playoffWeeks?:number[], conferenceChoices?:string[]|null,
+ *          conferenceTeams?:Object<string,number>|null}} calendar `scope` keys
+ *   the groups apart where one sheet holds the rules of more than one pool.
  */
-export function ruleGroups(rules, { season, weekName = String, totalTeams, scope = "" }) {
-  const weeks = season.filter((week) => week >= rules.startWeek && week <= rules.endWeek);
+export function ruleGroups(rules, calendar) {
+  const { season, weekName = String, scope = "" } = calendar;
+  const { run, maxPicks, maxDoubles } = budgetOf(rules, calendar);
+  const rounds = new Set(calendar.playoffWeeks ?? []);
+  const hasRegular = run.some((week) => !rounds.has(week));
+  const hasRound = run.some((week) => rounds.has(week));
+  const choices = calendar.conferenceChoices ?? null;
+
   return `${group({
     key: `${scope}startWeek`,
     legend: "Start week",
@@ -606,9 +667,57 @@ export function ruleGroups(rules, { season, weekName = String, totalTeams, scope
       legend: "Picks a week",
       controls: stepper("picksPerWeek", rules.picksPerWeek, {
         min: 1,
-        max: maxPicksPerWeek(weeks.length, totalTeams),
+        // A pool that is already taking two keeps the step down to one, even
+        // where the teams it has left would not offer two afresh.
+        max: Math.max(maxPicks, Math.min(rules.picksPerWeek, MAX_PICKS_PER_WEEK)),
       }),
     })}
+    ${
+      // A one-week run has nothing to split into doubles and singles.
+      rules.picksPerWeek >= 2 && run.length > 1
+        ? group({
+            key: `${scope}doubleWeeks`,
+            legend: "Two-pick weeks",
+            // Counted from the start of the run; the rest take one. The whole
+            // run reads as "All", which is what the rule stores as no count.
+            controls: stepper("doubleWeeks", rules.doubleWeeks ?? run.length, {
+              min: 1,
+              max: Math.max(1, Math.min(run.length, maxDoubles)),
+              format: (count) => (count >= run.length ? "All" : String(count)),
+            }),
+          })
+        : ""
+    }
+    ${
+      choices && hasRegular
+        ? group({
+            key: `${scope}conferences`,
+            legend: "Conferences",
+            stack: true,
+            controls: pills(
+              "conferences",
+              choices.map((conference) => ({
+                value: conference,
+                label: conference,
+                on: (rules.conferences ?? choices).includes(conference),
+              })),
+            ),
+          })
+        : ""
+    }
+    ${
+      hasRegular && hasRound
+        ? group({
+            key: `${scope}freshPlayoffs`,
+            legend: "Playoff picks",
+            stack: true,
+            controls: pills("freshPlayoffs", [
+              { value: "0", label: "No repeats", on: !rules.freshPlayoffs },
+              { value: "1", label: "Fresh slate", on: Boolean(rules.freshPlayoffs) },
+            ]),
+          })
+        : ""
+    }
     ${group({
       key: `${scope}buyBacks`,
       legend: "Buy backs",
@@ -617,7 +726,7 @@ export function ruleGroups(rules, { season, weekName = String, totalTeams, scope
       // not the ceiling here the way they are in the model.
       controls: stepper("buyBacks", rules.buyBacks, {
         min: 0,
-        max: Math.min(MAX_BUY_BACKS, weeks.length),
+        max: Math.min(MAX_BUY_BACKS, run.length),
       }),
     })}`;
 }
@@ -634,20 +743,78 @@ export function weekPills(weeks, rules, weekName = String) {
     .join("");
 }
 
+/** A row of pills that are words rather than weeks: lit where `on`. */
+function pills(rule, entries) {
+  return `<div class="settings__choices">${entries
+    .map(
+      ({ value, label, on }) => `
+      <button type="button" class="settings__week" data-rule="${rule}" data-value="${escapeHtml(value)}"
+              aria-pressed="${on}">${escapeHtml(label)}</button>`,
+    )
+    .join("")}</div>`;
+}
+
 /**
- * The most picks a week this pool has teams for.
+ * What a run asks of the teams it picks from, and so how far the steps go.
  *
  * No team twice is the one rule that is not negotiable here, so a pool taking
  * more picks than it has teams to spend runs out before its run does: the last
  * weeks hold fewer picks than the rules ask for and the season probability
- * collapses. So the step simply stops there. Eighteen NFL weeks at two a week
+ * collapses. So the steps simply stop there. Eighteen NFL weeks at two a week
  * needs thirty-six teams and the league has thirty-two - which is why a full
- * NFL season takes one a week, and why shortening the run is what makes room
- * for two.
+ * NFL season can take two for at most fourteen weeks of it, and why shortening
+ * the run, or the doubles, is what makes room.
+ *
+ * The teams are the season's, narrowed to the conferences the draft picks
+ * from, and only the regular season is counted against them: a playoff round
+ * picks from whoever is in the bracket, which no count of the roster can say -
+ * the college playoff's is half other conferences' teams.
+ *
+ * @returns {{run:number[], teams:number, maxPicks:number, maxDoubles:number}}
+ *   `maxDoubles` is how many weeks from the start can take two (the run's
+ *   length for all of them), or 0 where not even one can.
  */
-function maxPicksPerWeek(weeks, totalTeams) {
-  if (!totalTeams || !weeks) return MAX_PICKS_PER_WEEK;
-  return Math.max(1, Math.min(MAX_PICKS_PER_WEEK, Math.floor(totalTeams / weeks)));
+function budgetOf(rules, { season, totalTeams, playoffWeeks = [], conferenceTeams = null }) {
+  const run = season.filter((week) => week >= rules.startWeek && week <= rules.endWeek);
+  const teams =
+    conferenceTeams && Array.isArray(rules.conferences)
+      ? rules.conferences.reduce(
+          (total, conference) => total + (conferenceTeams[conference] ?? 0),
+          0,
+        )
+      : totalTeams;
+  if (!teams || run.length === 0) {
+    return { run, teams, maxPicks: MAX_PICKS_PER_WEEK, maxDoubles: run.length };
+  }
+  const rounds = new Set(playoffWeeks);
+  const spending = run.filter((week) => !rounds.has(week));
+  const need = (doubleWeeks) =>
+    spending.reduce(
+      (total, week) => total + picksFor({ ...rules, picksPerWeek: 2, doubleWeeks }, week),
+      0,
+    );
+  let maxDoubles = 0;
+  for (let count = 1; count <= run.length; count += 1) {
+    if (need(count >= run.length ? null : count) > teams) break;
+    maxDoubles = count;
+  }
+  return { run, teams, maxPicks: maxDoubles >= 1 ? MAX_PICKS_PER_WEEK : 1, maxDoubles };
+}
+
+/**
+ * What ruleGroups and stepDraft need to know about a board's season: its
+ * calendar and what its weeks are called, and the facts that bound a pool's
+ * rules (seasonFacts in core/plan.js).
+ */
+function calendarOf(board) {
+  return {
+    season: board.seasonWeeks,
+    weekName: (week) => board.weekNames?.[week]?.short ?? String(week),
+    totalTeams: board.totalTeams,
+    playoffWeeks: board.playoffWeeks ?? [],
+    conferenceChoices: board.conferenceChoices ?? null,
+    conferenceTeams: board.conferenceTeams ?? null,
+  };
 }
 
 /**
@@ -746,10 +913,12 @@ export function group({ legend, controls, key, stack = false }) {
  */
 function stepper(rule, value, { min, max, format = String }) {
   const shown = format(value);
+  // Each step stops only at its own end: a count already past the other one -
+  // doubles the teams no longer have room for - can always be stepped back.
   const step = (to, direction, words) => `
         <button type="button" class="settings__step" data-rule="${rule}" data-step="${direction}"
                 data-value="${to}" aria-label="${escapeHtml(words)}"
-                ${to < min || to > max ? "disabled" : ""}>${direction === "down" ? "−" : "+"}</button>`;
+                ${(direction === "down" ? to < min : to > max) ? "disabled" : ""}>${direction === "down" ? "−" : "+"}</button>`;
   return `
     <div class="settings__stepper">
       ${step(value - 1, "down", "Fewer")}

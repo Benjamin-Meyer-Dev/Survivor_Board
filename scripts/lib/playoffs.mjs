@@ -18,6 +18,7 @@
  */
 
 import { teamKey } from "./odds-api.mjs";
+import { FORMATS, formatOf, isNeutralRound, cfpCanMeet } from "../../src/js/core/playoffs.js";
 
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -28,8 +29,8 @@ const DAY_MS = 24 * 3600 * 1000;
  */
 const WINDOW_MS = 4 * DAY_MS;
 
-/** How many games each round has: twelve teams, eight, four, two. */
-const GAMES_IN = Object.freeze({ wildcard: 6, divisional: 4, conference: 2, superbowl: 1 });
+/** How many games a round has, whichever bracket it is a round of (FORMATS). */
+const gamesIn = (round) => formatOf(round)?.games[round] ?? 0;
 
 /**
  * The playoff games the feed has announced, merged into the ones already kept.
@@ -40,15 +41,30 @@ const GAMES_IN = Object.freeze({ wildcard: 6, divisional: 4, conference: 2, supe
  *   `home_team`, `away_team` and `commence_time`.
  * @param {(name:string) => string|null} args.resolve The league's spelling of
  *   a feed name (teamResolver).
- * @param {(team:string) => boolean} args.isEligible
+ * @param {(team:string) => boolean} args.isEligible Whether a team can be in
+ *   the NFL's bracket: its own teams, all of them.
+ * @param {string[]|null} [args.seeds] The college playoff's twelve, seed order
+ *   (odds.json `playoffs.seeds`). Bowl games are played on the same days as the
+ *   playoff's, often between the same programmes' neighbours, so a college
+ *   round's game is only ever one the bracket allows for that round - and with
+ *   no bracket written in yet, no college game is found at all.
  * @param {Object<string,Array<{home:string, away:string}>>} [args.known] What
  *   earlier runs found, by week.
  * @returns {{games:Object<string,Array<{home:string, away:string, neutral?:boolean}>>,
  *            found:Array<{week:number, home:string, away:string}>}} Every game
  *   by week, and the ones this call added.
  */
-export function findPlayoffGames({ plan, events, resolve, isEligible, known = {} }) {
-  const rounds = (plan.weeks ?? []).filter((week) => GAMES_IN[week.round]);
+export function findPlayoffGames({ plan, events, resolve, isEligible, seeds = null, known = {} }) {
+  const rounds = (plan.weeks ?? []).filter((week) => gamesIn(week.round) > 0);
+  const seedOf = new Map((Array.isArray(seeds) ? seeds : []).map((team, at) => [team, at]));
+  // Whether a game could be this round's in the bracket it belongs to.
+  const belongs = (round, home, away) => {
+    if (formatOf(round)?.id !== "cfp") return isEligible(home) && isEligible(away);
+    const a = seedOf.get(home);
+    const b = seedOf.get(away);
+    if (a === undefined || b === undefined) return false;
+    return cfpCanMeet(FORMATS.cfp.rounds.indexOf(round), a, b);
+  };
   const games = Object.fromEntries(
     Object.entries(known ?? {}).map(([week, list]) => [week, [...(list ?? [])]]),
   );
@@ -73,7 +89,7 @@ export function findPlayoffGames({ plan, events, resolve, isEligible, known = {}
     if (!Number.isFinite(kickoff) || kickoff <= lastRegular + WINDOW_MS / 2) continue;
     const home = resolve(event.home_team);
     const away = resolve(event.away_team);
-    if (!home || !away || home === away || !isEligible(home) || !isEligible(away)) continue;
+    if (!home || !away || home === away) continue;
 
     // The round whose date is nearest, if it is near enough.
     let round = null;
@@ -81,7 +97,7 @@ export function findPlayoffGames({ plan, events, resolve, isEligible, known = {}
       const gap = Math.abs(kickoff - entry.at);
       if (gap <= WINDOW_MS && (!round || gap < round.gap)) round = { ...entry, gap };
     }
-    if (!round) continue;
+    if (!round || !belongs(round.round, home, away)) continue;
 
     const key = String(round.week);
     const list = games[key] ?? [];
@@ -96,9 +112,9 @@ export function findPlayoffGames({ plan, events, resolve, isEligible, known = {}
     ) {
       continue;
     }
-    if (list.length >= GAMES_IN[round.round]) continue;
+    if (list.length >= gamesIn(round.round)) continue;
 
-    list.push({ home, away, ...(round.round === "superbowl" ? { neutral: true } : {}) });
+    list.push({ home, away, ...(isNeutralRound(round.round) ? { neutral: true } : {}) });
     games[key] = list;
     found.push({ week: round.week, home, away });
   }

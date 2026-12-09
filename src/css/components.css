@@ -1061,6 +1061,21 @@ button.league-bar__face[aria-expanded="true"] {
   gap: 6px;
 }
 
+/* Pills that are words - conferences, the playoffs' two slates - share a row
+   in equal parts, as wide as the row allows. */
+.settings__choices {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 6px;
+}
+
+.settings__choices .settings__week {
+  padding: 0 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 .settings__week {
   min-height: 38px;
   border: 1px solid var(--line);

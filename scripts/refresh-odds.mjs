@@ -211,6 +211,7 @@ async function refreshLeague(league, apiKey) {
       events,
       resolve,
       isEligible,
+      seeds: playoffs.seeds ?? null,
       known: playoffs.games,
     });
     if (found.length === 0) return;
@@ -536,7 +537,9 @@ function replan({
 }) {
   // The plan's own run stops at the regular season, so once the season is in
   // the playoffs the job plans the rounds that are left, as a pool playing
-  // them from here with nothing spent would.
+  // them from here with nothing spent would - one pick a round, which is how a
+  // college pool's doubles end (core/rules.js picksFor): two a round would
+  // have both semifinal picks meet in the final with neither left to take.
   const lastWeek = Math.max(...plan.weeks.map((entry) => entry.week));
   const inPlayoffs = week > (plan.rules?.endWeek ?? lastWeek);
   const boardArgs = {
@@ -550,7 +553,7 @@ function replan({
     entry: {
       picks: {},
       swaps: {},
-      ...(inPlayoffs ? { rules: { startWeek: week, endWeek: lastWeek } } : {}),
+      ...(inPlayoffs ? { rules: { startWeek: week, endWeek: lastWeek, picksPerWeek: 1 } } : {}),
     },
   };
   const before = buildBoard({ ...boardArgs, odds: fromOdds, form: fromForm });
@@ -672,7 +675,12 @@ async function priceWeek({
   now,
 }) {
   const weekPlan = plan.weeks.find((entry) => entry.week === week);
-  const isEligible = (team) => Object.values(teams.conferences).some((roster) => team in roster);
+  // A playoff round is picked from everyone in it - the college playoff takes
+  // teams from outside the conferences the regular season is priced for - and
+  // its games are only ever ones the bracket allows (scripts/lib/playoffs.mjs).
+  const isEligible = weekPlan.round
+    ? () => true
+    : (team) => Object.values(teams.conferences).some((roster) => team in roster);
   const threshold = plan.dangerThreshold ?? -10;
   const objective = objectiveOf(plan.rules);
   const moveFlag = SPORTS[league]?.lineMoveFlag ?? 3;
@@ -900,8 +908,11 @@ async function recordResults({
         continue;
       }
 
+      // Both sides of a playoff game are pickable, whatever conference they are
+      // from, so both get their result.
+      const round = plan.weeks.find((entry) => entry.week === placed.week)?.round;
       for (const team of [placed.game.home, placed.game.away]) {
-        if (!isEligible(team)) continue;
+        if (!round && !isEligible(team)) continue;
         const key = lineKey(placed.week, team);
         const won = team === placed.winner;
         const value = won ? "W" : "L";

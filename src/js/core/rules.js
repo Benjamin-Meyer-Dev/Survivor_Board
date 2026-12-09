@@ -2,9 +2,12 @@
  * Pool rules, and the overrides that can change them from the board.
  *
  * A pool ships its rules in `data/<league>/plan.json`: which weeks of the
- * season it plays, how many picks a week, whether a loss can be bought back
- * and where, and whether a pick has to win or lose. Those are the defaults,
- * and for a pool nobody has touched they are the whole story.
+ * season it plays, how many picks a week (and for how many weeks two, before
+ * it drops to one), whether a loss can be bought back and where, whether a
+ * pick has to win or lose, which conferences the regular season picks from,
+ * and whether a team spent before the playoffs can be picked again in them.
+ * Those are the defaults, and for a pool nobody has touched they are the whole
+ * story.
  *
  * The settings sheet writes overrides into the shared entry, under `rules`.
  * That is deliberately the same document the picks live in: rules belong to the
@@ -53,9 +56,36 @@ export const EDITABLE_RULES = Object.freeze([
   "startWeek",
   "endWeek",
   "picksPerWeek",
+  "doubleWeeks",
   "buyBacks",
   "buyBackWeeks",
+  "freshPlayoffs",
+  "conferences",
 ]);
+
+/** The rules that hold a list rather than a number, compared and copied as one. */
+const LIST_RULES = new Set(["buyBackWeeks", "conferences"]);
+
+/**
+ * How many picks a week of the run takes.
+ *
+ * A two-pick pool can take two only for its opening stretch - `doubleWeeks`
+ * weeks from its start - and one a week after that: the college pool that
+ * plays two a Saturday through the regular season and one a round in the
+ * playoffs, or an NFL pool that opens on doubles while the field is full.
+ * `doubleWeeks` null is the whole run, which is every pool from before the
+ * rule existed. Weeks are counted from the start rather than named, because
+ * the calendar is one run of numbered weeks with no gaps (plan.json).
+ *
+ * @param {{picksPerWeek:number, startWeek:number, doubleWeeks?:number|null}} rules
+ * @param {number} week
+ * @returns {number}
+ */
+export function picksFor(rules, week) {
+  const most = rules?.picksPerWeek ?? 1;
+  if (most < 2 || !Number.isFinite(rules?.doubleWeeks)) return most;
+  return week < rules.startWeek + rules.doubleWeeks ? most : 1;
+}
 
 /**
  * The rules a board runs on: what the plan ships, with the pool's saved
@@ -69,8 +99,14 @@ export const EDITABLE_RULES = Object.freeze([
  *   then the range the plan names stands in for the calendar - which is what
  *   lets the scripts and the home page read rules without one.
  * @returns {{objective:"win"|"lose", startWeek:number, endWeek:number,
- *            picksPerWeek:number, buyBacks:number,
- *            buyBackWeeks:Array<number>}}
+ *            picksPerWeek:number, doubleWeeks:number|null, buyBacks:number,
+ *            buyBackWeeks:Array<number>, freshPlayoffs:boolean,
+ *            conferences:Array<string>|null}}
+ *   `doubleWeeks` is null when every week takes `picksPerWeek` (see picksFor).
+ *   `freshPlayoffs` is whether a team spent in the regular season can be picked
+ *   again in the playoffs. `conferences` is which of the plan's conferences
+ *   the regular season picks from, in the plan's order; null for a plan that
+ *   names none.
  */
 export function mergeRules(planRules = {}, overrides = null, weekNumbers = []) {
   const saved = pick(overrides);
@@ -141,6 +177,45 @@ export function mergeRules(planRules = {}, overrides = null, weekNumbers = []) {
   const ceiling = Math.min(MAX_BUY_BACKS, buyBackWeeks.length);
   const buyBacks = bounded(saved.buyBacks, 0, ceiling, bounded(planRules.buyBacks, 0, ceiling, 0));
 
+  const picksPerWeek = bounded(
+    saved.picksPerWeek,
+    1,
+    MAX_PICKS_PER_WEEK,
+    bounded(planRules.picksPerWeek, 1, MAX_PICKS_PER_WEEK, 2),
+  );
+
+  // How many of the run's opening weeks take two: at least one, and short of
+  // the whole run - a count that covers every week is the whole run, which is
+  // what null already says, so the two spellings of it cannot disagree in a
+  // comparison. Meaningless in a one-pick pool, and dropped there.
+  const runLength =
+    season.size > 0
+      ? calendar.filter((week) => week >= startWeek && week <= endWeek).length
+      : endWeek - startWeek + 1;
+  const doublesOf = (value) => {
+    if (value === null || value === undefined || value === "") return null;
+    const count = integer(value, null);
+    if (count === null) return undefined;
+    return count >= runLength ? null : Math.max(1, count);
+  };
+  const savedDoubles = "doubleWeeks" in saved ? doublesOf(saved.doubleWeeks) : undefined;
+  const doubleWeeks =
+    picksPerWeek < 2
+      ? null
+      : savedDoubles !== undefined
+        ? savedDoubles
+        : (doublesOf(planRules.doubleWeeks) ?? null);
+
+  // The conferences the regular season picks from: any of the plan's own, in
+  // the plan's order, and never none - a pool with nobody to pick has no
+  // board. A list that names nothing the plan knows falls back to all of them.
+  const universe = Array.isArray(planRules.conferences)
+    ? [...new Set(planRules.conferences.filter((name) => typeof name === "string"))]
+    : [];
+  const wanted = Array.isArray(saved.conferences) ? new Set(saved.conferences) : null;
+  const chosen = wanted ? universe.filter((name) => wanted.has(name)) : universe;
+  const conferences = universe.length ? (chosen.length ? chosen : universe) : null;
+
   return {
     objective:
       saved.objective === "win" || saved.objective === "lose"
@@ -148,18 +223,22 @@ export function mergeRules(planRules = {}, overrides = null, weekNumbers = []) {
         : objectiveOf(planRules),
     startWeek,
     endWeek,
-    picksPerWeek: bounded(
-      saved.picksPerWeek,
-      1,
-      MAX_PICKS_PER_WEEK,
-      bounded(planRules.picksPerWeek, 1, MAX_PICKS_PER_WEEK, 2),
-    ),
+    picksPerWeek,
+    doubleWeeks,
     buyBacks,
     // And the other way: a pool that grants no buy back covers no week. The
     // sheet shows the weeks only once there is a count to cover one, so weeks
     // left lit under a zero would be a rule nobody can see - and the deck
     // would badge them as forgiving all the same.
     buyBackWeeks: buyBacks > 0 ? buyBackWeeks : [],
+    // A team spent before the playoffs is gone for them too, unless the pool
+    // starts the playoffs on a fresh slate. Only a strict true turns it on: a
+    // hand-edited "yes" is not a rule anyone can be held to.
+    freshPlayoffs:
+      typeof saved.freshPlayoffs === "boolean"
+        ? saved.freshPlayoffs
+        : planRules.freshPlayoffs === true,
+    conferences,
   };
 }
 
@@ -207,11 +286,15 @@ export function coverWeeks(rules, seasonWeeks = []) {
 export function sameRules(a, b) {
   if (!a || !b) return a === b;
   return EDITABLE_RULES.every((key) => {
-    if (key === "buyBackWeeks") {
-      const left = a.buyBackWeeks ?? [];
-      const right = b.buyBackWeeks ?? [];
-      return left.length === right.length && left.every((week, index) => week === right[index]);
+    if (LIST_RULES.has(key)) {
+      const left = a[key] ?? [];
+      const right = b[key] ?? [];
+      return left.length === right.length && left.every((item, index) => item === right[index]);
     }
+    // A rule an older save never had reads as its default: no double weeks
+    // named is every week, and no fresh slate named is none.
+    if (key === "doubleWeeks") return (a[key] ?? null) === (b[key] ?? null);
+    if (key === "freshPlayoffs") return Boolean(a[key]) === Boolean(b[key]);
     return a[key] === b[key];
   });
 }
@@ -226,7 +309,11 @@ export function onlyEditable(rules) {
   return Object.fromEntries(
     EDITABLE_RULES.map((key) => [
       key,
-      key === "buyBackWeeks" ? [...(rules[key] ?? [])] : rules[key],
+      key === "buyBackWeeks"
+        ? [...(rules[key] ?? [])]
+        : Array.isArray(rules[key])
+          ? [...rules[key]]
+          : rules[key],
     ]),
   );
 }

@@ -24,6 +24,7 @@ import {
   sameRules,
   onlyEditable,
   coverWeeks,
+  picksFor,
   EDITABLE_RULES,
   MAX_PICKS_PER_WEEK,
   MAX_BUY_BACKS,
@@ -50,9 +51,81 @@ assert.deepEqual(mergeRules(nflRules, null, weeks18), {
   startWeek: 1,
   endWeek: 18,
   picksPerWeek: 1,
+  doubleWeeks: null,
   buyBacks: 1,
   buyBackWeeks: [1, 2],
+  freshPlayoffs: false,
+  conferences: null,
 });
+
+// Doubles for an opening stretch, then singles. A count of the run's weeks
+// from its start, at least one and short of the whole run - the whole run is
+// what null says - and nothing at all in a one-pick pool.
+const twoPick = { ...nflRules, picksPerWeek: 2 };
+assert.equal(mergeRules(twoPick, null, weeks18).doubleWeeks, null, "every week, by default");
+assert.equal(mergeRules(twoPick, { doubleWeeks: 4 }, weeks18).doubleWeeks, 4);
+assert.equal(mergeRules(twoPick, { doubleWeeks: "6" }, weeks18).doubleWeeks, 6);
+assert.equal(mergeRules(twoPick, { doubleWeeks: 0 }, weeks18).doubleWeeks, 1);
+assert.equal(mergeRules(twoPick, { doubleWeeks: 18 }, weeks18).doubleWeeks, null);
+assert.equal(mergeRules(twoPick, { doubleWeeks: 99 }, weeks18).doubleWeeks, null);
+assert.equal(mergeRules(twoPick, { doubleWeeks: "most" }, weeks18).doubleWeeks, null);
+assert.equal(
+  mergeRules({ ...twoPick, doubleWeeks: 5 }, { doubleWeeks: null }, weeks18).doubleWeeks,
+  null,
+  "a pool can take a plan's doubles back to the whole run",
+);
+assert.equal(
+  mergeRules({ ...twoPick, doubleWeeks: 5 }, { doubleWeeks: "x" }, weeks18).doubleWeeks,
+  5,
+  "and junk falls back to the plan's",
+);
+assert.equal(mergeRules(nflRules, { doubleWeeks: 4 }, weeks18).doubleWeeks, null, "one a week");
+assert.equal(
+  mergeRules(twoPick, { startWeek: 10, endWeek: 13, doubleWeeks: 4 }, weeks18).doubleWeeks,
+  null,
+  "a count as long as the run is the whole run",
+);
+// And what a week takes, from them.
+const opening = { picksPerWeek: 2, startWeek: 3, doubleWeeks: 2 };
+assert.deepEqual(
+  [3, 4, 5, 6].map((week) => picksFor(opening, week)),
+  [2, 2, 1, 1],
+);
+assert.equal(picksFor({ picksPerWeek: 2, startWeek: 1, doubleWeeks: null }, 17), 2);
+assert.equal(picksFor({ picksPerWeek: 1, startWeek: 1, doubleWeeks: 3 }, 2), 1);
+
+// The playoffs on a fresh slate, only when said plainly.
+assert.equal(mergeRules(nflRules, { freshPlayoffs: true }, weeks18).freshPlayoffs, true);
+assert.equal(mergeRules(nflRules, { freshPlayoffs: "yes" }, weeks18).freshPlayoffs, false);
+assert.equal(
+  mergeRules({ ...nflRules, freshPlayoffs: true }, { freshPlayoffs: false }, weeks18).freshPlayoffs,
+  false,
+);
+
+// The conferences a regular season picks from: the plan's, narrowed, in the
+// plan's order, and never none.
+const collegeRules = { ...nflRules, picksPerWeek: 2, conferences: ["SEC", "Big Ten", "Big 12"] };
+assert.deepEqual(mergeRules(collegeRules, null, weeks18).conferences, ["SEC", "Big Ten", "Big 12"]);
+assert.deepEqual(mergeRules(collegeRules, { conferences: ["SEC"] }, weeks18).conferences, ["SEC"]);
+assert.deepEqual(
+  mergeRules(collegeRules, { conferences: ["Big 12", "SEC"] }, weeks18).conferences,
+  ["SEC", "Big 12"],
+);
+assert.deepEqual(
+  mergeRules(collegeRules, { conferences: ["Pac-12"] }, weeks18).conferences,
+  ["SEC", "Big Ten", "Big 12"],
+  "a list of nothing the plan knows is all of them",
+);
+assert.deepEqual(mergeRules(collegeRules, { conferences: [] }, weeks18).conferences, [
+  "SEC",
+  "Big Ten",
+  "Big 12",
+]);
+assert.deepEqual(mergeRules(collegeRules, { conferences: "SEC" }, weeks18).conferences, [
+  "SEC",
+  "Big Ten",
+  "Big 12",
+]);
 
 // An override wins, key by key, and says nothing about the keys it omits.
 assert.equal(mergeRules(nflRules, { objective: "lose" }, weeks18).objective, "lose");
@@ -189,6 +262,23 @@ assert.equal(sameRules(base, mergeRules(nflRules, { objective: "lose" }, weeks18
 assert.equal(sameRules(base, mergeRules(nflRules, { startWeek: 2 }, weeks18)), false);
 assert.equal(sameRules(base, mergeRules(nflRules, { endWeek: 17 }, weeks18)), false);
 assert.equal(sameRules(base, { ...base, tiers: { safe: 0.9 } }), true, "tiers are not a rule");
+assert.equal(
+  sameRules(mergeRules(twoPick, null, weeks18), mergeRules(twoPick, { doubleWeeks: 5 }, weeks18)),
+  false,
+);
+assert.equal(sameRules(base, mergeRules(nflRules, { freshPlayoffs: true }, weeks18)), false);
+assert.equal(
+  sameRules(base, { ...base, doubleWeeks: undefined, freshPlayoffs: undefined }),
+  true,
+  "an older save that never named the new rules says their defaults",
+);
+assert.equal(
+  sameRules(
+    mergeRules(collegeRules, null, weeks18),
+    mergeRules(collegeRules, { conferences: ["SEC", "Big 12"] }, weeks18),
+  ),
+  false,
+);
 
 // ---------------------------------------------------------------------------
 // Through the board.
@@ -439,11 +529,57 @@ assert.equal(
 
 // A different run is a different search, and the memo has to know it: the
 // signature carries the range for the same reason it carries the objective.
+// Both runs end at the regular season's end and one starts a week later, so
+// the two differ in a week still to be played whenever this runs.
+const nowWeek = Math.min(plain.currentWeek, 17);
 assert.notDeepEqual(
-  callsOf(boardFor(nfl, withRules({ endWeek: 9 }))),
-  callsOf(boardFor(nfl, withRules({ startWeek: 4, endWeek: 9 }))),
+  callsOf(boardFor(nfl, withRules({ startWeek: nowWeek, endWeek: 18 }))),
+  callsOf(boardFor(nfl, withRules({ startWeek: nowWeek + 1, endWeek: 18 }))),
   "two runs of different length never share a plan",
 );
+
+// Doubles for the opening weeks, then singles: the week holds as many slots
+// as it takes, and the coach fills every one of them. An NFL season has room
+// for doubles only in part of it, which is the case the rule exists for.
+const opener = Math.min(plain.currentWeek, 15);
+const doublesFirst = boardFor(
+  nfl,
+  withRules({ picksPerWeek: 2, doubleWeeks: 2, startWeek: opener, endWeek: 18 }),
+);
+assert.equal(doublesFirst.rules.doubleWeeks, 2);
+for (const week of doublesFirst.weeks) {
+  const takes = week.week < opener + 2 ? 2 : 1;
+  assert.equal(week.picks.length, takes, `week ${week.week} holds ${takes}`);
+  if (week.week >= doublesFirst.currentWeek) {
+    assert.equal(
+      week.pathRecommendation.length,
+      takes,
+      `week ${week.week}: the coach calls every slot it has`,
+    );
+  }
+}
+assert.notEqual(
+  doublesFirst.rulesCustom,
+  false,
+  "and the board knows the pool is running its own rules",
+);
+
+// A college pool narrowed to one conference picks from it alone in the
+// regular season, and the bench and the count of teams follow.
+const cfbPlain = boardFor(cfb, nothing());
+assert.deepEqual(cfbPlain.conferenceChoices, ["SEC", "Big Ten", "Big 12"]);
+assert.equal(nfl.plan && plain.conferenceChoices, null, "the NFL offers no such choice");
+const secOnly = boardFor(cfb, withRules({ conferences: ["SEC"] }));
+assert.deepEqual(secOnly.rules.conferences, ["SEC"]);
+assert.equal(secOnly.totalTeams, Object.keys(cfb.teams.conferences.SEC).length);
+assert.ok(secOnly.roster.every((entry) => entry.conference === "SEC"));
+for (const week of secOnly.weeks.filter((week) => !week.round)) {
+  assert.ok(
+    week.options.every((option) => option.conference === "SEC"),
+    `week ${week.week} offers SEC teams only`,
+  );
+}
+assert.equal(secOnly.rulesCustom, true);
 
 // A shorter run leaves teams for more picks a week. Eighteen NFL weeks at two
 // a week needs thirty-six teams and the league has thirty-two, which is what

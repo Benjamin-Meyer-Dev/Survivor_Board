@@ -167,7 +167,10 @@ export const ENGINE_VERSION = [
   // weeks included (planScope), rather than from the week on the clock.
   // e4: a run into the playoffs prices every team for what it is worth in
   // January (core/playoffs.js), and plans the rounds as a bracket.
-  "e4",
+  // e5: a week carries its own number of picks (slotsOf - doubles can stop
+  // part way through a run), the playoffs can start on a fresh slate
+  // (freshTerminal), and the college playoff is a bracket of its own.
+  "e5",
   DEFAULT_MODE,
   TIE_MARGIN,
   DEFAULT_FLOOR,
@@ -203,10 +206,20 @@ function usedBy(burned, path) {
   return used;
 }
 
+/**
+ * How many picks a week of a request takes. A pool's count is the most it
+ * takes; one that plays doubles for its opening weeks and singles after them
+ * (picksFor in core/rules.js) sends each week's own as `slots`, and a caller
+ * that sends none - the scripts' hand-built weeks - is held to the pool's.
+ */
+export function slotsOf(week, picksPerWeek) {
+  return Number.isInteger(week?.slots) ? week.slots : picksPerWeek;
+}
+
 /** Whether a week still has a pick to make: an open slot, and a team to fill it. */
 function hasChoice(week, burned, picksPerWeek) {
   const fixed = (week.fixed ?? []).filter(Boolean);
-  if (fixed.length >= picksPerWeek) return false;
+  if (fixed.length >= slotsOf(week, picksPerWeek)) return false;
   return openOptions(week, fixed).some((option) => !burned.has(option.team));
 }
 
@@ -232,6 +245,32 @@ function seasonTerminal(
     price: (team) => prices.get(team) ?? 0,
     approx: (used) => post.approx(burned, used),
     exact: (used) => post.value(used),
+  };
+}
+
+/**
+ * The playoffs for a run that starts them on a fresh slate: nothing the
+ * regular season spends is gone for them, so spending a team now costs
+ * January nothing, and what the bracket is worth is fixed by the rounds' own
+ * locks. Cheap enough for a preview as well - one bracket, solved once.
+ */
+function freshTerminal(
+  spec,
+  { picksPerWeek = 2, model = DEFAULT_MODEL, objective = "win" },
+  playoffBurned,
+  from,
+) {
+  const post = postseasonFor(spec, { model, objective, picksPerWeek, fixed: {}, from });
+  if (!post) return NO_POSTSEASON;
+  const value = post.value(playoffBurned);
+  return {
+    active: true,
+    post,
+    prices: new Map(),
+    base: value,
+    price: () => 0,
+    approx: () => value,
+    exact: () => value,
   };
 }
 
@@ -359,7 +398,7 @@ function bracketPlan({
         if (!held.includes(team) && !list.includes(team)) list.push(team);
       }
     }
-    const need = picksPerWeek - held.length;
+    const need = slotsOf(posted, picksPerWeek) - held.length;
     if (need > 0 && list.length) ranked[first.week] = list.slice(0, need * COACH_DEPTH);
     // The floor can call something the bracket alone would not. The rounds
     // after are then played on from the call that was made.
@@ -383,7 +422,7 @@ function bracketPlan({
       .map((entry) => entry.team)
       .filter((team) => posted.options.some((option) => option.team === team));
     const open = playing.filter((team) => !held.includes(team));
-    const need = picksPerWeek - held.length;
+    const need = slotsOf(posted, picksPerWeek) - held.length;
     picks[first.week] = [...held, ...open.slice(0, Math.max(0, need))];
     if (need > 0 && open.length) ranked[first.week] = open.slice(0, need * COACH_DEPTH);
   }
@@ -404,7 +443,7 @@ function bracketPlan({
   // made, and the run is carried through it the way a missed week is.
   const shortfalls = [
     ...weeks
-      .filter((week) => !week.round && fixedOf(week).length < picksPerWeek)
+      .filter((week) => !week.round && fixedOf(week).length < slotsOf(week, picksPerWeek))
       .map((week) => week.week),
     ...rounds.filter((round) => round.passed).map((round) => round.week),
   ];
@@ -459,24 +498,36 @@ function deadEndsOf(rounds) {
  *   the coach's calls for each week, best first and COACH_DEPTH times as many
  *   as the week needs (see rankCalls). Empty for a quick answer.
  */
-export function recommendPath({ postseason = null, postseasonPrices = null, ...args }) {
+export function recommendPath({
+  postseason = null,
+  postseasonPrices = null,
+  playoffBurned = null,
+  ...args
+}) {
   if (!postseason) return searchSeason(args, NO_POSTSEASON);
 
   // A playoff round can only be planned as the bracket it is. Once no regular
-  // week has a choice left in it, the bracket is the whole of the plan.
+  // week has a choice left in it, the bracket is the whole of the plan - with
+  // the teams the playoffs have spent, which on a fresh slate are only their
+  // own (searchRequestFor).
   const regular = args.weeks.filter((week) => !week.round);
   const choosing = regular.some((week) => hasChoice(week, args.burned, args.picksPerWeek ?? 2));
-  if (!choosing) return bracketPlan({ ...args, postseason });
+  if (!choosing) return bracketPlan({ ...args, burned: playoffBurned ?? args.burned, postseason });
 
   // Otherwise the regular season is searched as it always was, with what each
   // team would be worth in January as the price of spending it now, and the
   // rounds the plan reaches are the bracket played with what the path leaves.
-  const terminal = args.quick
-    ? pricedTerminal(postseasonPrices)
-    : seasonTerminal(postseason, args, regular[0]?.week ?? postseason.currentWeek);
+  // On a fresh slate nothing the regular season spends reaches January, so
+  // nothing is priced and the bracket is played with the playoffs' own.
+  const from = regular[0]?.week ?? postseason.currentWeek;
+  const terminal = playoffBurned
+    ? freshTerminal(postseason, args, playoffBurned, from)
+    : args.quick
+      ? pricedTerminal(postseasonPrices)
+      : seasonTerminal(postseason, args, from);
   const found = searchSeason({ ...args, weeks: regular }, terminal);
   if (!terminal.post || !found.picks) return found;
-  const used = usedBy(args.burned, found.picks);
+  const used = playoffBurned ?? usedBy(args.burned, found.picks);
   const rounds = terminal.post.project(used);
   return {
     ...found,
@@ -612,7 +663,10 @@ function searchSeason(
           // nature - one fixture left, say - and reports itself so, exactly
           // as the beam's own paths do.
           shortfalls: weeks
-            .filter((week) => (frontier.chosen.path[week.week] ?? []).length < picksPerWeek)
+            .filter(
+              (week) =>
+                (frontier.chosen.path[week.week] ?? []).length < slotsOf(week, picksPerWeek),
+            )
             .map((week) => week.week),
         }
       : (finalists.find((beam) => sameSet(beam.picks[weeks[0].week] ?? [], opening)) ??
@@ -660,7 +714,7 @@ function searchSeason(
     const board = {};
     for (const week of weeks) {
       const fixed = (week.fixed ?? []).filter(Boolean);
-      if (picksPerWeek - fixed.length <= 0) continue;
+      if (slotsOf(week, picksPerWeek) - fixed.length <= 0) continue;
       const list = (path[week.week] ?? []).filter((team) => !fixed.includes(team));
       // Twice what the coach actually calls for the week, which is what the
       // week needs except where the fixtures are short of it: a week down to
@@ -804,13 +858,14 @@ function searchSeason(
       const reserved = new Set();
       let total = 0;
       for (let i = fromIndex; i < pools.length; i += 1) {
+        const wants = slotsOf(weeks[i], picksPerWeek);
         let taken = 0;
         for (const entry of pools[i]) {
           if (used.has(entry.team) || reserved.has(entry.team)) continue;
           reserved.add(entry.team);
           total += entry.lp;
           taken += 1;
-          if (taken === picksPerWeek) break;
+          if (taken === wants) break;
         }
       }
       return total;
@@ -820,7 +875,7 @@ function searchSeason(
 
     for (const [index, week] of weeks.entries()) {
       const fixed = (week.fixed ?? []).filter(Boolean);
-      const need = picksPerWeek - fixed.length;
+      const need = slotsOf(week, picksPerWeek) - fixed.length;
 
       const lp = (winProb) => logp(effective(week.week, winProb));
       /** What taking a team here scores: the week, less what it costs January. */
@@ -988,7 +1043,7 @@ function judgeFrontier({
   // brackets to solve, and every opening meets the same prices.
   const leaves = (path) => (terminal.active ? terminal.approx(usedBy(burned, path)) : 1);
   const fixed = (first.fixed ?? []).filter(Boolean);
-  const need = picksPerWeek - fixed.length;
+  const need = slotsOf(first, picksPerWeek) - fixed.length;
   if (need <= 0) return null;
 
   const ranked = openOptions(first, fixed).filter((option) => !burned.has(option.team));
@@ -1155,7 +1210,7 @@ function judgeFrontier({
     frontier: { week: first.week, candidates: judged },
     options: first.options,
     pool,
-    picksPerWeek,
+    picksPerWeek: slotsOf(first, picksPerWeek),
     forgiving: new Set(poolBuyBacks > 0 ? buyBackWeeks : []),
     poolBuyBacks,
     covered,
@@ -1284,7 +1339,7 @@ function scorePath({ weeks, burned, path, picksPerWeek }) {
 
   for (const week of weeks) {
     const teams = path[week.week] ?? [];
-    if (teams.length !== picksPerWeek) return null;
+    if (teams.length !== slotsOf(week, picksPerWeek)) return null;
     // A locked slot is not the path's to fill: it must carry the locked team,
     // which sits in `burned` for every other week's sake and is let through
     // here for its own.
@@ -1365,6 +1420,11 @@ function quantile(values, q) {
  */
 export function searchRequestFor(board, seed = null, { holdPicks = false, quick = false } = {}) {
   const burned = new Set();
+  // On a fresh slate the playoffs spend teams of their own (rules.freshPlayoffs):
+  // a team taken in the regular season is still the bracket's to pick, and only
+  // the rounds' own locks are spent there. Null where the run spends one set.
+  const fresh = Boolean(board.rules.freshPlayoffs);
+  const playoffBurned = new Set();
   const upcoming = [];
   const { picksPerWeek, buyBackWeeks, buyBacks } = board.rules;
   const held =
@@ -1375,14 +1435,15 @@ export function searchRequestFor(board, seed = null, { holdPicks = false, quick 
 
   for (const week of board.weeks) {
     const isPast = week.week < scope.from;
+    const spends = fresh && week.round ? playoffBurned : burned;
 
     for (const pick of week.picks) {
-      if (held(pick)) burned.add(pick.team);
+      if (held(pick)) spends.add(pick.team);
     }
     // The ghost's calls spend their teams as locks do, and the one it has made
     // for a week still being played holds its slot.
     const ghostTeams = board.ghost?.[week.week]?.teams ?? [];
-    for (const team of ghostTeams) burned.add(team);
+    for (const team of ghostTeams) spends.add(team);
 
     if (isPast) continue;
 
@@ -1395,6 +1456,10 @@ export function searchRequestFor(board, seed = null, { holdPicks = false, quick 
       // A playoff round, which the search plans as a bracket rather than as a
       // week of games (core/playoffs.js). Null for a regular week.
       round: week.round ?? null,
+      // How many picks the week takes: two through a pool's doubles and one
+      // after them (picksFor in core/rules.js), which is the week's own count
+      // of slots on the board.
+      slots: week.picks.length,
       // A game already played is not a pick anyone can still make, so it is no
       // candidate: advising it would put a badge on a row the board disables.
       // A locked slot's team stays in the list even once its game is final,
@@ -1434,6 +1499,7 @@ export function searchRequestFor(board, seed = null, { holdPicks = false, quick 
   return {
     weeks: upcoming,
     burned,
+    playoffBurned: fresh ? playoffBurned : null,
     picksPerWeek,
     buyBackWeeks,
     buyBacks: 0,

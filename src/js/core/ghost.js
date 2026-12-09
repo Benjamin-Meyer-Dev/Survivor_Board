@@ -144,7 +144,7 @@ export function ghostCallFrom(board, week, now = Date.now()) {
   const on = board.weeks.find((entry) => entry.week === week);
   const teams = (board.recommendation?.picks?.[week] ?? [])
     .filter((team) => on?.optionByTeam.has(team))
-    .slice(0, board.rules.picksPerWeek);
+    .slice(0, on?.picks.length ?? board.rules.picksPerWeek);
   if (!on || teams.length === 0) return null;
   const options = teams.map((team) => on.optionByTeam.get(team));
   const kickoffs = options

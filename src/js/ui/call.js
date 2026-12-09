@@ -430,12 +430,22 @@ function slotMarkup(pick, board, access) {
       </div>
       <div class="call__matchup">${
         projected
-          ? `Matchups not set yet · ${escapeHtml(shown.conference)}`
+          ? `Matchups not set yet${conferenceTail(shown)}`
           : shown
-            ? `${escapeHtml(formatMatchup(shown.site, shown.opponent))} · ${escapeHtml(shown.conference)}${kickoffMarkup(shown)}`
+            ? `${escapeHtml(formatMatchup(shown.site, shown.opponent))}${conferenceTail(shown)}${kickoffMarkup(shown)}`
             : escapeHtml(blank.text)
       }</div>
     </div>`;
+}
+
+/**
+ * The team's conference after its game, where the season knows it. A college
+ * playoff team from outside the pool's conferences - Notre Dame, the ACC's
+ * champion - is priced off the ratings alone and carries none, and a dot with
+ * nothing after it reads as a fault.
+ */
+function conferenceTail(shown) {
+  return shown?.conference ? ` · ${escapeHtml(shown.conference)}` : "";
 }
 
 /**

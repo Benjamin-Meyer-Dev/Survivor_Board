@@ -52,9 +52,12 @@ export const SPORTS = Object.freeze({
       startWeek: 1,
       endWeek: 18,
       picksPerWeek: 1,
+      doubleWeeks: null,
       objective: "win",
       buyBackWeeks: [],
       buyBacks: 0,
+      freshPlayoffs: false,
+      conferences: ["AFC", "NFC"],
     },
   },
 
@@ -71,17 +74,24 @@ export const SPORTS = Object.freeze({
     ratingLabel: "SP+",
     conferences: ["SEC", "Big Ten", "Big 12"],
     /* Two picks a week and no forgiveness, which is how the college pools
-       these boards were built for run. Thirteen weeks: the regular season the
-       schedule carries, and the range a pool can pick its own start and end
-       from. */
-    calendarWeeks: 13,
+       these boards were built for run. Thirteen weeks of regular season, the
+       schedule's, and then the College Football Playoff's four rounds as
+       weeks 14 to 17 (`calendarWeeks`), so a pool can be made to run on into
+       them - usually on single picks once the doubles stop (`doubleWeeks`). A
+       new pool still ends at week 13, as every college pool did. */
+    calendarWeeks: 17,
     defaultRules: {
       startWeek: 1,
       endWeek: 13,
       picksPerWeek: 2,
+      doubleWeeks: null,
       objective: "win",
       buyBackWeeks: [],
       buyBacks: 0,
+      freshPlayoffs: false,
+      /* Every conference the season carries, which is what a new pool picks
+         from until someone narrows it in the sheet (mergeRules). */
+      conferences: ["SEC", "Big Ten", "Big 12"],
     },
   },
 });

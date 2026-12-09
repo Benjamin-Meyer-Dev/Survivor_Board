@@ -45,11 +45,20 @@ import {
 import { recommendForBoard, searchRequestFor, planScope, ENGINE_VERSION } from "./recommend.js";
 import { announceSearchSettled, searchRunner } from "./search.js";
 import { advanceProb, advanceResult, bySpread, dangerSign } from "./objective.js";
-import { mergeRules, sameRules } from "./rules.js";
+import { mergeRules, sameRules, picksFor } from "./rules.js";
 import { nextRefreshAt } from "./refresh.js";
 import { survival } from "./survival.js";
 import { availabilityAdjustment, availabilityNote } from "./availability.js";
-import { ROUND_NAMES, conferenceOf, seedsFromBracket, validSeeds } from "./playoffs.js";
+import {
+  ROUND_NAMES,
+  conferenceOf,
+  seedsFromBracket,
+  validSeeds,
+  formatOf,
+  isNeutralRound,
+  validCfpSeeds,
+  cfpContenders,
+} from "./playoffs.js";
 import { validCall } from "./ghost.js";
 
 /**
@@ -60,8 +69,9 @@ import { validCall } from "./ghost.js";
  * games off the market feed as they are announced and keeps them in odds.json
  * under `playoffs.games`, by week (scripts/refresh-odds.mjs), and every reader
  * of the schedule reads it through here. A round a human has typed into the
- * schedule is left as typed. The Super Bowl is played at a neutral site
- * whatever the feed calls home.
+ * schedule is left as typed. The Super Bowl - and every college playoff game
+ * after the first round, each one a bowl - is played at a neutral site
+ * whatever the feed calls home (isNeutralRound in core/playoffs.js).
  *
  * @param {object} schedule data/<league>/schedule.json
  * @param {object|null} odds data/<league>/odds.json
@@ -72,7 +82,7 @@ export function withPlayoffGames(schedule, odds, plan = null) {
   if (!found || typeof found !== "object") return schedule;
   const neutralWeeks = new Set(
     (plan?.weeks ?? [])
-      .filter((week) => week.round === "superbowl")
+      .filter((week) => isNeutralRound(week.round))
       .map((week) => String(week.week)),
   );
   const weeks = { ...(schedule.weeks ?? {}) };
@@ -511,12 +521,88 @@ function ratingFor({ team, ratings, form, eligible }) {
   return form?.ratings?.[team] ?? eligible[team]?.rating ?? ratings.ratings?.[team];
 }
 
-/** Flat map of every eligible team to its power rating. */
+/** Flat map of every team the season lists to its power rating. */
 function allTeams(teams) {
   const out = {};
   for (const [conference, roster] of Object.entries(teams.conferences)) {
     for (const [team, rating] of Object.entries(roster)) {
       out[team] = { rating, conference };
+    }
+  }
+  return out;
+}
+
+/**
+ * The conferences a pool can narrow its regular season to, or null where it
+ * cannot: the plan's own list, when teams.json is grouped by exactly those
+ * names and there is more than one of them. College is (SEC, Big Ten, Big 12);
+ * the NFL's file is grouped by division and every team is always eligible, so
+ * it offers no choice and its list filters nothing.
+ */
+export function conferenceChoices(planRules, teams) {
+  const named = Array.isArray(planRules?.conferences) ? planRules.conferences : [];
+  const groups = Object.keys(teams?.conferences ?? {});
+  if (named.length < 2 || groups.length === 0) return null;
+  return groups.every((group) => named.includes(group)) ? [...named] : null;
+}
+
+/**
+ * What a sheet that sets a pool's rules needs to know about its season beyond
+ * the calendar, read off the same files a board is built from: which weeks are
+ * playoff rounds (asked about only by a run that reaches one), the conferences
+ * the regular season can be narrowed to, and how many teams each holds - which
+ * is what bounds the picks a week and how many weeks can take two.
+ *
+ * @param {object} plan data/<league>/plan.json
+ * @param {object} teams data/<league>/teams.json
+ * @returns {{playoffWeeks:number[], conferenceChoices:string[]|null,
+ *   conferenceTeams:Object<string,number>|null, totalTeams:number}}
+ */
+export function seasonFacts(plan, teams) {
+  const choices = conferenceChoices(plan?.rules, teams);
+  const count = (conference) => Object.keys(teams?.conferences?.[conference] ?? {}).length;
+  return {
+    playoffWeeks: (plan?.weeks ?? []).filter((week) => roundOf(week)).map((week) => week.week),
+    conferenceChoices: choices,
+    conferenceTeams: choices
+      ? Object.fromEntries(choices.map((conference) => [conference, count(conference)]))
+      : null,
+    totalTeams: Object.keys(teams?.conferences ?? {}).reduce(
+      (total, conference) => total + count(conference),
+      0,
+    ),
+  };
+}
+
+/**
+ * The teams the regular season can pick: the season's roster, narrowed to the
+ * conferences the pool plays (rules.conferences) where the season offers that
+ * choice at all (conferenceChoices).
+ */
+function eligibleOf(roster, rules, choices) {
+  if (!choices || !Array.isArray(rules.conferences)) return roster;
+  const playing = new Set(rules.conferences);
+  return Object.fromEntries(
+    Object.entries(roster).filter(([, { conference }]) => playing.has(conference)),
+  );
+}
+
+/**
+ * Who a playoff round can pick: anyone with a game in it. A bracket is the
+ * season's best whatever conference they play in - the college playoff seeds
+ * Notre Dame and the ACC's champion beside the SEC's - and a pool that runs on
+ * into it picks from the bracket, not from the regular season's list. A team
+ * the roster does not know is priced off ratings.json, which is every FBS
+ * side, and carries no conference.
+ */
+function roundEligible(games, roster, ratings) {
+  const out = {};
+  for (const game of games) {
+    for (const team of [game.home, game.away]) {
+      if (roster[team]) out[team] = roster[team];
+      else if (Number.isFinite(ratings.ratings?.[team])) {
+        out[team] = { rating: ratings.ratings[team], conference: "" };
+      }
     }
   }
   return out;
@@ -588,20 +674,24 @@ function yearOf(date) {
  * league is not one a bracket can be drawn for.
  *
  * Everything in it is a fact about the sport rather than the pool, but for the
- * rounds the pool plays: every regular-season game - its winner where it has
- * been played, and the chance the home side wins where it has not, priced the
- * way the board prices it - because the bracket is seeded off all of them,
- * whichever weeks this pool happens to play. Then the playoff games already
- * announced, the bracket's seeds once the wild card games say what they are
- * (or a hand-kept `playoffs.seeds` in odds.json, which wins), and the ratings
- * a game nobody has posted a line for is priced off.
+ * rounds the pool plays and how many picks each takes. For the NFL: every
+ * regular-season game - its winner where it has been played, and the chance
+ * the home side wins where it has not, priced the way the board prices it -
+ * because the bracket is seeded off all of them, whichever weeks this pool
+ * happens to play. For college, the ratings of the teams the committee could
+ * pick, and how much regular season is left to move them (simulateCfpFields).
+ * Then for either the playoff games already announced, the bracket's seeds
+ * (once the NFL's wild card games say what they are, and for college only once
+ * someone has written the committee's twelve into odds.json - a hand-kept
+ * `playoffs.seeds` wins for both), and the ratings a game nobody has posted a
+ * line for is priced off.
  */
 function postseasonSpec({
   plan,
   schedule,
   odds,
   ratings,
-  eligible,
+  roster,
   form,
   model,
   availability,
@@ -612,29 +702,35 @@ function postseasonSpec({
   const playoffWeeks = plan.weeks.filter((weekPlan) => roundOf(weekPlan));
   const inRun = (week) => week >= rules.startWeek && week <= rules.endWeek;
   if (!playoffWeeks.some((weekPlan) => inRun(weekPlan.week))) return null;
+  const format = formatOf(playoffWeeks[0].round);
+  if (!format) return null;
+  const college = format.id === "cfp";
 
-  // A bracket is two conferences of divisions: a roster that is not shaped
-  // like one has no playoffs this file can draw.
+  // The NFL's bracket is two conferences of divisions: a roster that is not
+  // shaped like one has no playoffs that bracket can draw. It is the whole
+  // league's, whichever teams this pool picks from.
   const teams = Object.fromEntries(
-    Object.entries(eligible).map(([team, { conference }]) => [team, conference]),
+    Object.entries(roster).map(([team, { conference }]) => [team, conference]),
   );
-  if (!Object.values(teams).every((division) => conferenceOf(division))) return null;
+  if (!college && !Object.values(teams).every((division) => conferenceOf(division))) return null;
 
   // Each team's chance of winning its game, whichever way the pool picks: the
   // week's own list where the pool plays the week (turned back from the
   // pool's terms in a losers pool), and the week priced for winners where it
-  // does not.
-  const homeWins = (week) => {
-    const played = weekByNumber.get(week);
+  // does not - a round from everyone in it, a regular week from the roster.
+  const homeWins = (weekPlan) => {
+    const played = weekByNumber.get(weekPlan.week);
     const options = played
       ? played.options
       : weekOptions({
           schedule,
           ratings,
-          eligible,
+          eligible: roundOf(weekPlan)
+            ? roundEligible(schedule.weeks?.[String(weekPlan.week)] ?? [], roster, ratings)
+            : roster,
           odds,
           form,
-          week,
+          week: weekPlan.week,
           currentWeek,
           model,
           availability,
@@ -647,8 +743,10 @@ function postseasonSpec({
   };
   const tidy = (p) => Number(p.toFixed(4));
 
+  // The NFL is seeded off its regular season's results; the college field is
+  // drawn from ratings and needs none of them.
   const regular = [];
-  for (const weekPlan of plan.weeks) {
+  for (const weekPlan of college ? [] : plan.weeks) {
     if (roundOf(weekPlan)) continue;
     let chances = null;
     for (const game of schedule.weeks?.[String(weekPlan.week)] ?? []) {
@@ -659,7 +757,7 @@ function postseasonSpec({
       const entry = { home: game.home, away: game.away, winner };
       if (Number.isFinite(margin)) entry.margin = margin;
       if (!winner) {
-        chances ??= homeWins(weekPlan.week);
+        chances ??= homeWins(weekPlan);
         entry.pHome = tidy(chances.get(game.home) ?? 0.5);
       }
       regular.push(entry);
@@ -670,7 +768,7 @@ function postseasonSpec({
   for (const weekPlan of playoffWeeks) {
     const list = schedule.weeks?.[String(weekPlan.week)] ?? [];
     if (list.length === 0) continue;
-    const chances = homeWins(weekPlan.week);
+    const chances = homeWins(weekPlan);
     games[weekPlan.week] = list.map((game) => {
       const result = odds.results?.[lineKey(weekPlan.week, game.home)];
       return {
@@ -682,27 +780,50 @@ function postseasonSpec({
     });
   }
 
-  const wildcardWeek = playoffWeeks.find((weekPlan) => weekPlan.round === "wildcard")?.week;
   const kept = odds.playoffs?.seeds;
-  const seeds = validSeeds(kept, teams)
-    ? kept
-    : seedsFromBracket({ teams, regular, wildcard: games[wildcardWeek] ?? [] });
+  const rated = (team) => ratingFor({ team, ratings, form, eligible: roster });
+  let seeds = null;
+  let rating;
+  let weeksLeft = 0;
+  if (college) {
+    // Every FBS side the ratings know, fitted where the refresh job has seen
+    // it; a field drawn from them needs only the contenders, and a field the
+    // committee has named needs only its twelve.
+    const all = {};
+    for (const team of new Set([...Object.keys(ratings.ratings ?? {}), ...Object.keys(roster)])) {
+      const value = rated(team);
+      if (Number.isFinite(value)) all[team] = Number(value.toFixed(2));
+    }
+    seeds = validCfpSeeds(kept, all) ? [...kept] : null;
+    rating = Object.fromEntries((seeds ?? cfpContenders(all)).map((team) => [team, all[team]]));
+    weeksLeft = plan.weeks.filter(
+      (weekPlan) => !roundOf(weekPlan) && weekPlan.week >= currentWeek,
+    ).length;
+  } else {
+    const wildcardWeek = playoffWeeks.find((weekPlan) => weekPlan.round === "wildcard")?.week;
+    seeds = validSeeds(kept, teams)
+      ? kept
+      : seedsFromBracket({ teams, regular, wildcard: games[wildcardWeek] ?? [] });
+    rating = Object.fromEntries(Object.keys(teams).map((team) => [team, rated(team)]));
+  }
 
   return {
+    format: format.id,
     rounds: playoffWeeks.map((weekPlan) => ({
       week: weekPlan.week,
       round: weekPlan.round,
       inRun: inRun(weekPlan.week),
+      // Two picks or one: a pool's doubles can stop before its playoffs.
+      picks: picksFor(rules, weekPlan.week),
     })),
-    teams,
+    teams: college ? {} : teams,
     regular,
     games,
     seeds: seeds ?? null,
-    rating: Object.fromEntries(
-      Object.keys(teams).map((team) => [team, ratingFor({ team, ratings, form, eligible })]),
-    ),
+    rating,
     homeField: ratings.homeFieldPoints ?? 2.5,
     currentWeek,
+    weeksLeft,
   };
 }
 
@@ -759,13 +880,16 @@ export function buildBoard({
   // needs both, to show what a reset would go back to.
   const ruleDefaults = rulesOf(plan);
   const rules = rulesOf(plan, entry?.rules);
-  const slots = Array.from({ length: rules.picksPerWeek }, (_, index) => index);
   const model = resolveModel(calibration);
   // The roster, flattened once. It was rebuilt for every week's option list,
   // again for the total, and again by the bench - fifteen passes over the
   // conferences for one college build, twenty for an NFL one - and it is the
-  // same map every time.
-  const eligible = allTeams(teams);
+  // same map every time. `roster` is the whole season's; `eligible` is the
+  // part of it this pool's regular season picks from (rules.conferences).
+  const roster = allTeams(teams);
+  const facts = seasonFacts(plan, teams);
+  const choices = facts.conferenceChoices;
+  const eligible = eligibleOf(roster, rules, choices);
   // The season calendar by week number, for the same reason: the authored plan
   // for a week is looked up in three places, one of them inside a loop over
   // every week there is.
@@ -784,10 +908,15 @@ export function buildBoard({
   const weeks = plan.weeks
     .filter((weekPlan) => weekPlan.week >= rules.startWeek && weekPlan.week <= rules.endWeek)
     .map((weekPlan) => {
+      // A playoff round picks from its bracket, a regular week from the
+      // pool's conferences (roundEligible).
+      const pickable = roundOf(weekPlan)
+        ? roundEligible(schedule.weeks?.[String(weekPlan.week)] ?? [], roster, ratings)
+        : eligible;
       const options = weekOptions({
         schedule,
         ratings,
-        eligible,
+        eligible: pickable,
         odds,
         form,
         week: weekPlan.week,
@@ -796,12 +925,16 @@ export function buildBoard({
         availability,
         objective: rules.objective,
       });
+      // As many slots as the week takes: the pool's count, or one once a pool
+      // that opens on doubles has played them out (picksFor in core/rules.js).
+      // Everything downstream counts a week's picks off this list.
+      const slots = Array.from({ length: picksFor(rules, weekPlan.week) }, (_, index) => index);
       const picks = slots.map((slot) =>
         resolvePick({
           weekPlan,
           odds,
           entry,
-          eligible,
+          eligible: pickable,
           options,
           week: weekPlan.week,
           slot,
@@ -846,9 +979,18 @@ export function buildBoard({
   // Only locked picks spend teams. An unlocked pick is still being weighed and
   // the coach's advice is only advice, so neither can burn a team or create a
   // rule conflict.
-  const spentTeams = {};
+  //
+  // Spent for the rest of the run - unless the pool starts the playoffs on a
+  // fresh slate (rules.freshPlayoffs), and then the regular season and the
+  // playoffs each spend their own: a team taken in October can be taken again
+  // in January, but only once in each.
+  const phaseOf = (week) => (rules.freshPlayoffs && week.round ? "playoffs" : "season");
+  const spentBy = { season: {}, playoffs: {} };
+  /** The teams spent in the part of the run a week is in, by the week each was spent. */
+  const spentFor = (week) => spentBy[phaseOf(week)];
   const conflicts = [];
   for (const week of weeks) {
+    const spentTeams = spentFor(week);
     for (const pick of week.picks) {
       if (!pick.status.locked) continue;
       if (spentTeams[pick.team] !== undefined) {
@@ -858,6 +1000,12 @@ export function buildBoard({
       }
     }
   }
+  // The spending the board reports - the bench's crossed-out teams, the count
+  // on the strip - is the part of the run the season is in: the playoffs' once
+  // a fresh slate has reached them, and the whole run's otherwise.
+  const nowWeek =
+    weekByNumber.get(currentWeek) ?? (currentWeek > rules.endWeek ? weeks.at(-1) : weeks[0]);
+  const spentTeams = nowWeek ? spentFor(nowWeek) : spentBy.season;
 
   // What a week is called on a tag, for a team spent in it: "Week 12", or a
   // playoff round's short name.
@@ -882,6 +1030,7 @@ export function buildBoard({
       // unlocked pick affects the order: the team in the slot and a team held
       // by the other slot this week keep their place, so a tap on the list
       // never rearranges it under the thumb that made it.
+      const spentTeams = spentFor(week);
       const spentElsewhere = (team) =>
         spentTeams[team] !== undefined && spentTeams[team] !== week.week;
       // A row you cannot take sinks to the bottom, so the top of the list is
@@ -986,6 +1135,14 @@ export function buildBoard({
     // What each of those weeks is called, long and short, by week: the
     // settings sheet names a playoff round rather than numbering it.
     weekNames: weekNamesOf(plan),
+    // Which of them are playoff rounds, so the sheet asks whether the
+    // playoffs start afresh only of a run that reaches one; the conferences
+    // the regular season can be narrowed to, in the plan's order, or null for
+    // a season that offers no such choice (the NFL); and how many teams each
+    // holds (seasonFacts).
+    playoffWeeks: facts.playoffWeeks,
+    conferenceChoices: facts.conferenceChoices,
+    conferenceTeams: facts.conferenceTeams,
     rules,
     currentWeek,
     // The probability model the week was priced with, for the coach's futures
@@ -1054,7 +1211,7 @@ export function buildBoard({
     schedule,
     odds,
     ratings,
-    eligible,
+    roster,
     form,
     model,
     availability,
@@ -1228,9 +1385,9 @@ export function buildBoard({
   const shortWeeks = new Set(recommendation.shortfalls ?? []);
   // A round still to be set is projected one pick deep whatever the pool asks
   // for: the coach's likeliest team there carries the round's whole chance.
-  // In a two-pick pool that is a week short by nature, not an unfinished path.
-  if (rules.picksPerWeek > 1) {
-    for (const week of weeks) if (week.bracketPending) shortWeeks.add(week.week);
+  // In a two-pick week that is a week short by nature, not an unfinished path.
+  for (const week of weeks) {
+    if (week.bracketPending && week.picks.length > 1) shortWeeks.add(week.week);
   }
   // A playoff round the run reaches with no team left to take - both sides of
   // the Super Bowl spent - is where the run ends, and every number below
@@ -1258,7 +1415,7 @@ export function buildBoard({
       team: entry.team,
       opponent: null,
       site: null,
-      conference: eligible[entry.team]?.conference ?? "",
+      conference: roster[entry.team]?.conference ?? "",
       spread: null,
       source: "bracket",
       winProb: entry.winProb,
@@ -1289,6 +1446,9 @@ export function buildBoard({
   const keepsPlayed = planScope(board).played;
 
   for (const week of board.weeks) {
+    // Spent in this week's part of the run: the whole run's, or the regular
+    // season's and the playoffs' apart on a fresh slate (spentFor).
+    const spentTeams = spentFor(week);
     const lockedTeams = new Set(
       week.picks.filter((pick) => pick.status.locked).map((pick) => pick.team),
     );
@@ -1338,7 +1498,7 @@ export function buildBoard({
     // this changes nothing but the order.
     const names = [...lockedTeams, ...planned.filter((team) => !lockedTeams.has(team))].slice(
       0,
-      rules.picksPerWeek,
+      week.picks.length,
     );
     // The optimizer's path contains locked teams because they are constraints,
     // not because the coach chose them. Keep that path separate from the calls
@@ -1366,7 +1526,7 @@ export function buildBoard({
     if (
       week.week >= currentWeek &&
       !shortOfGames &&
-      week.pathRecommendation.length < rules.picksPerWeek
+      week.pathRecommendation.length < week.picks.length
     ) {
       standInComplete = false;
     }
@@ -1408,7 +1568,7 @@ export function buildBoard({
         ? [...lockedTeams]
         : [...held, ...plannedFrom(source).filter((team) => !held.has(team))].slice(
             0,
-            rules.picksPerWeek,
+            week.picks.length,
           );
     const priced = (team) => {
       const option = week.optionByTeam.get(team);
@@ -1652,7 +1812,7 @@ export function buildBoard({
     if (
       week.week >= board.currentWeek &&
       !shortWeeks.has(week.week) &&
-      weekPath.length !== rules.picksPerWeek
+      weekPath.length !== week.picks.length
     ) {
       pathComplete = false;
     }
@@ -1746,6 +1906,8 @@ export function buildBoard({
   board.plannedTeams = {};
   for (const week of board.weeks) {
     if (week.week < board.currentWeek) continue;
+    // On a fresh slate the bench is the part of the run the season is in.
+    if (nowWeek && phaseOf(week) !== phaseOf(nowWeek)) continue;
     for (const pick of week.picks) {
       const candidate = pick.onPath;
       if (!candidate || pick.status.result) continue;
@@ -2036,8 +2198,13 @@ function signatureBase(board, plan, odds, form, inputs) {
     board.rules.startWeek,
     board.rules.endWeek,
     board.rules.picksPerWeek,
+    board.rules.doubleWeeks ?? "all",
     board.rules.buyBacks,
     board.rules.buyBackWeeks.join("+"),
+    // Who the regular season picks from, and whether January starts afresh:
+    // both change what a team is worth spending.
+    (board.rules.conferences ?? []).join("+"),
+    board.rules.freshPlayoffs ? "fresh" : "season",
     odds.updatedAt,
     Object.keys(odds.lines ?? {}).length,
     // The fit prices every week the market has not posted, so a new one is a

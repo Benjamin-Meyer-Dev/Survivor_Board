@@ -1,5 +1,5 @@
 {
-  "$comment": "The 13-week survivor path. Hand-authored strategy; the refresh workflow never rewrites this file except during a re-plan. Spreads here are SP+ projections and act as the fallback when data/odds.json carries no market line for a slot.",
+  "$comment": "The 13-week survivor path, then the College Football Playoff's four rounds as weeks 14-17 (a pool plays them only when its run is set to reach them). Hand-authored strategy; the refresh workflow never rewrites this file except during a re-plan. Spreads here are SP+ projections and act as the fallback when data/odds.json carries no market line for a slot.",
   "league": "cfb",
   "season": 2026,
   "rules": {
@@ -8,9 +8,11 @@
     "reuseTeams": false,
     "opponentMustBeFbs": true,
     "winCondition": "straight-up",
-    "weeks": 13,
     "buyBackWeeks": [],
-    "buyBacks": 0
+    "buyBacks": 0,
+    "startWeek": 1,
+    "endWeek": 13,
+    "weeks": 17
   },
   "dangerThreshold": -10,
   "tiers": {
@@ -525,6 +527,38 @@
           "source": "projected"
         }
       ]
+    },
+    {
+      "week": 14,
+      "round": "cfpfirst",
+      "label": "Dec 19",
+      "kickoff": "2026-12-18",
+      "picks": [],
+      "backups": []
+    },
+    {
+      "week": 15,
+      "round": "cfpquarter",
+      "label": "Dec 31",
+      "kickoff": "2026-12-30",
+      "picks": [],
+      "backups": []
+    },
+    {
+      "week": 16,
+      "round": "cfpsemi",
+      "label": "Jan 14",
+      "kickoff": "2027-01-14",
+      "picks": [],
+      "backups": []
+    },
+    {
+      "week": 17,
+      "round": "cfpfinal",
+      "label": "Jan 25",
+      "kickoff": "2027-01-25",
+      "picks": [],
+      "backups": []
     }
   ]
 }
