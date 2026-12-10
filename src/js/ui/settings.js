@@ -821,9 +821,10 @@ export function ruleGroups(rules, calendar, { weeks } = {}) {
             legend: "Conferences",
             opens: true,
             off: !hasRegular,
+            // Listed A to Z; the rules keep the plan's own order (stepDraft).
             controls: dropdown(
               "conferences",
-              choices.map((conference) => ({
+              [...choices].sort((a, b) => a.localeCompare(b)).map((conference) => ({
                 value: conference,
                 label: conference,
                 on: (rules.conferences ?? choices).includes(conference),
@@ -917,8 +918,13 @@ function dropSummary(entries) {
  * inside the part that scrolls: laid over the rules there, a list of eleven
  * made the sheet scroll to show it, and was cut off by the sheet's edges until
  * it did. Up there it hangs from its key at a height of its own and scrolls
- * inside itself, and it stands on top of the key instead where the screen has
+ * inside itself, and it stands on top of the key instead where the rules have
  * no room under it (placeDrop).
+ *
+ * The key and its list are one width. Under the key, hidden and no height at
+ * all, lies a copy of the list's rows (settings__drop-ghost), so the key is
+ * laid out as wide as the widest of them; placeDrop then gives the list the
+ * key's width.
  *
  * @param {string} rule
  * @param {{value:string, label:string, on:boolean}[]} entries
@@ -944,6 +950,12 @@ function dropdown(rule, entries, { key, legend, off = false }) {
         <span class="settings__drop-summary">${escapeHtml(summary)}</span>
         ${DROP_CHEVRON}
       </button>
+      <span class="settings__drop-ghost" aria-hidden="true">${entries
+        .map(
+          ({ label }) =>
+            `<span class="settings__drop-option"><span class="settings__drop-box"></span><span class="settings__drop-label">${escapeHtml(label)}</span></span>`,
+        )
+        .join("")}</span>
       <div class="settings__drop-menu" id="${escapeHtml(id)}" role="group"
            aria-label="${escapeHtml(legend)}" popover="manual">
         ${entries
@@ -962,8 +974,8 @@ function dropdown(rule, entries, { key, legend, off = false }) {
 
 /**
  * The dropdowns' own behaviour, for a form that holds rule groups: the key
- * opens and shuts its list, and the list shuts on Esc, on a press or a focus
- * anywhere outside it, and with the sheet. A tick inside it is the form's own
+ * opens and shuts its list, and the list shuts on Esc, on a tap or a focus
+ * anywhere outside it, and with the sheet - never on a scroll. A tick inside it is the form's own
  * business - it is a `data-rule` control like any other and goes through
  * stepDraft - and the list is still open after the repaint because openDrops
  * says so.
@@ -996,24 +1008,26 @@ export function bindDrops(form) {
     true,
   );
 
-  // A press or a focus anywhere but the list (and its key) puts it away; the
-  // press itself still lands.
+  // A tap or a focus anywhere but the list (and its key) puts it away; the
+  // tap itself still lands. A tap, not a press: a finger that comes down to
+  // scroll the rules presses too, and the list is to stay out while they move.
+  // A drag never ends in a click.
   const outside = (event) => {
     for (const drop of form.querySelectorAll(".settings__drop.is-open")) {
       if (!drop.contains(event.target)) setDrop(drop, false);
     }
   };
-  form.ownerDocument.addEventListener("pointerdown", outside, true);
+  form.ownerDocument.addEventListener("click", outside, true);
   form.ownerDocument.addEventListener("focusin", outside, true);
 
   // The list hangs in the top layer, fixed to the screen, so it follows its
   // key by hand: as the rules under it scroll, as the sheet travels to a new
-  // height (resizeAround in the new-league sheet), and as the screen turns. A
-  // scroll inside the list itself is only remembered, for the rebuild a tick
-  // brings (syncDrops).
-  const follow = (measure) => {
+  // height (resizeAround in the new-league sheet), and as the screen turns -
+  // which places it afresh. A scroll inside the list itself is only
+  // remembered, for the rebuild a tick brings (syncDrops).
+  const follow = (fresh) => {
     for (const drop of form.querySelectorAll(".settings__drop.is-open")) {
-      placeDrop(drop, { measure });
+      placeDrop(drop, { measure: fresh, fresh });
     }
   };
   form.addEventListener(
@@ -1102,23 +1116,27 @@ function setDrop(drop, open, { refocus = false, now = false } = {}) {
   });
 }
 
-/** The gap between a key and its list, and the least a list keeps off the screen's edges. */
+/** The gap between a key and its list, and the least a list keeps off the edges of the rules. */
 const DROP_GAP = 6;
 const DROP_EDGE = 8;
+/** How far past a list's box its shadow (--shadow-lift) reaches, which a cut leaves alone. */
+const DROP_SHADE = 64;
 
 /** What placeDrop measured of each open list, by its menu node: a scroll moves the key, not the list. */
 const dropSizes = new WeakMap();
 
 /**
- * Hang an open list from its key. Under it where the screen has room for the
- * whole list or more room than over it, on top of it otherwise - decided as it
- * opens (`fresh`) and kept after, so a scroll never flips it - and its
- * right edge on the key's, as wide as the key at least. Never taller than the
- * room on its side: past that it scrolls inside itself, to the height the
- * stylesheet caps it at (--drop-max) or less.
+ * Hang an open list from its key, as wide as the key (the ghost under the key
+ * made the key as wide as the list's rows). Under it where the rules have room
+ * for the whole list or more room than over it, on top of it otherwise, and
+ * never taller than the room on its side: past that it scrolls inside itself,
+ * to the height the stylesheet caps it at (--drop-max) or less. The side and
+ * the height are decided as it opens (`fresh`) and kept after.
  *
- * A key scrolled out of the part it scrolls in puts its list away: a list
- * hanging from nothing reads as a fault.
+ * A scroll of the rules moves the list with its key and never puts it away:
+ * what the scroll carries past the edges of the part the rules scroll in is
+ * cut off there, so the list slides under the sheet's head and foot as the
+ * rules do, and comes back with its key.
  *
  * @param {HTMLElement} drop
  * @param {{measure?:boolean, fresh?:boolean}} [options] `measure` takes the
@@ -1130,40 +1148,47 @@ function placeDrop(drop, { measure = false, fresh = false } = {}) {
   const menu = drop.querySelector(".settings__drop-menu");
   if (!state || !menu || !showing(menu)) return;
 
+  const key = toggle.getBoundingClientRect();
   let size = dropSizes.get(menu);
   if (measure || !size) {
     size = { port: scrollerOf(drop) };
-    menu.style.minWidth = `${Math.round(toggle.getBoundingClientRect().width)}px`;
+    menu.style.width = `${key.width}px`;
     menu.style.maxHeight = "";
     size.tall = menu.offsetHeight;
-    size.wide = menu.offsetWidth;
     dropSizes.set(menu, size);
   }
 
-  const key = toggle.getBoundingClientRect();
-  const port = size.port?.getBoundingClientRect();
-  if (port && (key.bottom <= port.top || key.top >= port.bottom)) {
-    setDrop(drop, false);
-    return;
-  }
-
+  // Where the rules show: the part they scroll in, as much of it as is on screen.
   const screen = drop.ownerDocument.documentElement;
-  const below = screen.clientHeight - key.bottom - DROP_GAP - DROP_EDGE;
-  const above = key.top - DROP_GAP - DROP_EDGE;
-  if (fresh) state.way = size.tall <= below || below >= above ? "down" : "up";
+  const port = size.port?.getBoundingClientRect();
+  const top = Math.max(port?.top ?? 0, 0);
+  const bottom = Math.min(port?.bottom ?? Infinity, screen.clientHeight);
+
+  if (fresh || state.room === undefined) {
+    const below = bottom - key.bottom - DROP_GAP - DROP_EDGE;
+    const above = key.top - top - DROP_GAP - DROP_EDGE;
+    if (fresh) state.way = size.tall <= below || below >= above ? "down" : "up";
+    state.room = Math.max(0, Math.floor(state.way === "up" ? above : below));
+  }
   drop.classList.toggle("settings__drop--up", state.way === "up");
 
-  const room = Math.max(0, Math.floor(state.way === "up" ? above : below));
-  const height = Math.min(size.tall, room);
+  const height = Math.min(size.tall, state.room);
+  const y = state.way === "up" ? key.top - DROP_GAP - height : key.bottom + DROP_GAP;
   menu.style.maxHeight = height < size.tall ? `${height}px` : "";
-  const left = Math.min(
-    Math.max(key.right - size.wide, DROP_EDGE),
-    screen.clientWidth - DROP_EDGE - size.wide,
-  );
-  menu.style.left = `${Math.round(Math.max(left, DROP_EDGE))}px`;
-  menu.style.top = `${Math.round(
-    state.way === "up" ? key.top - DROP_GAP - height : key.bottom + DROP_GAP,
+  menu.style.left = `${Math.max(
+    Math.min(key.left, screen.clientWidth - DROP_EDGE - key.width),
+    DROP_EDGE,
   )}px`;
+  menu.style.top = `${y}px`;
+
+  const cutTop = top - y;
+  const cutFoot = y + height - bottom;
+  menu.style.clipPath =
+    cutTop > 0 || cutFoot > 0
+      ? `inset(${cutTop > 0 ? cutTop : -DROP_SHADE}px ${-DROP_SHADE}px ${
+          cutFoot > 0 ? cutFoot : -DROP_SHADE
+        }px)`
+      : "";
 }
 
 /** The nearest box round a dropdown that scrolls, or null. */

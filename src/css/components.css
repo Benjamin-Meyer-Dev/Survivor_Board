@@ -1156,12 +1156,36 @@ button.league-bar__face[aria-expanded="true"] {
   border-top: 1px dashed var(--line-soft);
 }
 
-/* A choice of several from a list (the conferences): a key the width of a
-   stepper, so the controls in a set end on one line, saying what is chosen;
-   and hung from it, over the whole sheet, the list with a box to tick on each
-   row - the scoreboard's pool menu, with a box where that has a check. */
+/* A choice of several from a list (the conferences): a key saying what is
+   chosen, a stepper's width at least, and hung from it, over the whole sheet,
+   the list with a box to tick on each row - the scoreboard's pool menu, with a
+   box where that has a check. The key and the list are one width: the key
+   shares its cell with a hidden copy of the list's rows (the ghost), laid out
+   as the list is but with no height, so the cell is as wide as the widest row
+   and the key fills it; placeDrop gives the list the key's width. */
 .settings__drop {
+  --drop-pad: 6px;
   position: relative;
+  display: grid;
+}
+
+.settings__drop-toggle,
+.settings__drop-ghost {
+  grid-area: 1 / 1;
+}
+
+.settings__drop-ghost {
+  display: grid;
+  height: 0;
+  padding: 0 var(--drop-pad);
+  border: solid transparent;
+  border-width: 0 1px;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.settings__drop-ghost > * {
+  grid-area: 1 / 1;
 }
 
 .settings__drop-toggle {
@@ -1232,7 +1256,8 @@ button.league-bar__face[aria-expanded="true"] {
    neither clips it nor has to scroll to show it. Fixed to the screen and hung
    from its key by placeDrop (ui/settings.js), which is why the platform's
    centring is undone here. Six and a half rows tall at most - the half row
-   says there are more - and the rest scrolls inside it. */
+   says there are more - and the rest scrolls inside it. Its padding is the
+   ghost's (--drop-pad, inherited from its group, top layer or not). */
 .settings__drop-menu {
   --drop-max: 290px;
   position: fixed;
@@ -1240,7 +1265,7 @@ button.league-bar__face[aria-expanded="true"] {
   box-sizing: border-box;
   max-height: var(--drop-max);
   margin: 0;
-  padding: 6px;
+  padding: var(--drop-pad);
   overflow: hidden auto;
   overscroll-behavior: contain;
   border: 1px solid var(--line-strong);

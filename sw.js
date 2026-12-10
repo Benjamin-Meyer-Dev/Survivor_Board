@@ -106,6 +106,9 @@
    (route__line--tracked) and groups its review band (review__groups), so
    ui/coach.js and ui/notices.js need the components.css they were written
    against - the old one leaves the new line with no stroke at all.
+   v62: the conferences' key lies over a hidden copy of its list's rows
+   (settings__drop-ghost) to be the list's width, so ui/settings.js needs the
+   components.css that hides it - the old one shows the copy beside the key.
 
    "Must not keep half of" is the whole point, and v4 is what that phrase was
    written for. Every shell file is cached first and refreshed on its own a few
@@ -122,7 +125,7 @@
    needs a hand here: ENGINE_VERSION in src/js/core/recommend.js is part of
    every plan's key, so a plan can only ever be read back by the engine that
    wrote it. Bump it there when the search or the ranking changes shape. */
-const CACHE = "sudden-death-v61";
+const CACHE = "sudden-death-v62";
 
 /**
  * Kept from install rather than on first use, so the first launch after an
