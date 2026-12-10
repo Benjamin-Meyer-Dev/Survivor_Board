@@ -372,7 +372,9 @@ for (const league of SPORT_IDS) {
   );
 
   // Somewhere in the weeks ahead, a projection must have changed - otherwise
-  // the overlay is not reaching the board at all.
+  // the overlay is not reaching the board at all. On a season's last week
+  // there are no weeks ahead to reach, which is a real state for a league
+  // whose regular season is down to its final slate.
   const later = plain.weeks.filter((week) => week.week > plain.currentWeek);
   const laterWithForm = withForm.weeks.filter((week) => week.week > plain.currentWeek);
   const moved = later.some((week, index) =>
@@ -381,7 +383,12 @@ for (const league of SPORT_IDS) {
       return other && other.spread !== option.spread;
     }),
   );
-  assert.ok(moved, `${league}: the fitted ratings must reach the weeks the market has not posted`);
+  if (later.length) {
+    assert.ok(
+      moved,
+      `${league}: the fitted ratings must reach the weeks the market has not posted`,
+    );
+  }
 
   // And the projections must still be projections: a fitted spread is a
   // number, not a NaN from a missed name.
