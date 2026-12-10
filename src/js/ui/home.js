@@ -49,7 +49,7 @@ import { formatCode, normaliseCode, isCode, formatPersonId } from "../core/code.
 import { escapeHtml } from "../core/format.js";
 import { mergeRules, onlyEditable } from "../core/rules.js";
 import { delegate } from "./events.js";
-import { ruleGroups, stepDraft } from "./settings.js";
+import { bindDrops, ruleGroups, stepDraft } from "./settings.js";
 import { watchReorder } from "./reorder.js";
 import { rosterMarkup } from "./roster.js";
 import { frame, reconcile } from "./patch.js";
@@ -612,6 +612,8 @@ function wireSheets(sheets) {
   const create = sheets.querySelector('form[data-act="create"]');
   syncCreate(create);
   paintCreateRules(create);
+  // The conferences' dropdown, under any pool that has one (bindDrops).
+  bindDrops(create);
   create.addEventListener("input", () => syncCreate(create));
   create.addEventListener("change", () => {
     syncCreate(create);

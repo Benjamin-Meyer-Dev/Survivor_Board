@@ -1235,7 +1235,7 @@ function render({ search = true, settle = RECOMMEND_DELAY_MS, board: prepared = 
     league: app.league,
     kind: app.kind,
     onRename: applyRename,
-    onAddPool: addCurrentPool,
+    onAddPools: addCurrentPools,
     onRemovePool: removeCurrentPool,
     onDeleteLeague: deleteCurrentLeague,
   });
@@ -2534,30 +2534,59 @@ async function deleteCurrentLeague() {
 }
 
 /**
- * Add a pool to the open league, for everyone in it - college beside the NFL -
- * and move the board onto it, the way the picker moves between pools. It starts
- * on its kind's rules from the first week its season still has to play
- * (startingNow), as a pool in a league made today would; the gear on its board
- * changes them.
+ * Add pools to the open league, for everyone in it - college beside the NFL,
+ * one or several at once - and move the board onto the first of them, the way
+ * the picker moves between pools. Each starts on its kind's rules from the
+ * first week its season still has to play (startingNow), as a pool in a league
+ * made today would; the gear on its board changes them.
  *
- * Once the row is written the pool is the league's whatever happens next, so
- * the bar learns of it before the board is got ready: a board that then fails
- * to open leaves the new pool in the picker, with the reason on the board.
+ * One row a pool, written in turn. Once a row is written the pool is the
+ * league's whatever happens next, so the bar learns of each before the board
+ * is got ready: a pool that fails to write stops the rest, with the reason on
+ * the board, and the board still moves onto any written before it.
  */
-async function addCurrentPool(kind) {
+async function addCurrentPools(kinds) {
   const league = app.league;
-  if (!league || !app.store?.canWrite || app.switching) return;
+  const wanted = normaliseKinds(kinds).filter((kind) => !league?.kinds?.includes(kind));
+  if (!league || !app.store?.canWrite || app.switching || wanted.length === 0) return;
   app.switching = true;
   markPoolLoading(el.league, true);
 
+  const added = [];
+  let failed = null;
   try {
-    const start = await startingNow([kind]);
-    const grown = await addPool(league.code, kind, start[kind] ?? null);
-    app.league = { ...app.league, kinds: grown.kinds, people: grown.people ?? league.people };
-    renderLeagueBar(el.league, barState(app.kind), BAR_HANDLERS);
-    markPoolLoading(el.league, true);
+    const start = await startingNow(wanted);
+    for (const kind of wanted) {
+      try {
+        const grown = await addPool(league.code, kind, start[kind] ?? null);
+        app.league = { ...app.league, kinds: grown.kinds, people: grown.people ?? league.people };
+        added.push(kind);
+      } catch (error) {
+        failed = error;
+        break;
+      }
+    }
+    if (added.length) {
+      renderLeagueBar(el.league, barState(app.kind), BAR_HANDLERS);
+      markPoolLoading(el.league, true);
+    }
+    if (failed) throw failed;
     unsay("add");
+  } catch (error) {
+    say("add", error.message);
+    // Added from another phone a moment ago, say: the bar catches up.
+    revalidateLeague(league.code);
+  }
 
+  if (!added.length) {
+    markPoolLoading(el.league, false);
+    render({ search: false });
+    app.switching = false;
+    return;
+  }
+
+  const kind = added[0];
+  try {
     const ready = await prepareLeague(app.league, kind);
     const board = await readyBoard(ready);
 
@@ -2570,8 +2599,8 @@ async function addCurrentPool(kind) {
     // The home page's card, behind the board: it names the league's pools.
     reloadLeagues().catch(() => {});
   } catch (error) {
+    // The pools are in; the board for the first of them would not open.
     say("add", error.message);
-    // Added from another phone a moment ago, say: the bar catches up.
     revalidateLeague(league.code);
     render({ search: false });
   } finally {

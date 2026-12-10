@@ -953,6 +953,43 @@
   animation: menu-exit 0.14s ease-in both;
 }
 
+/* A rule sheet's dropdown (the conferences, ui/settings.js setDrop): out of
+   its key on the way in and back into it on the way out, as the pool menu
+   does - down from it, or up from it where the list stands on top
+   (--drop-shift, components.css). A class rather than @starting-style, because
+   a tick rebuilds the open list (ui/patch.js) and the rebuilt one must simply
+   be there, not arrive again. */
+@keyframes drop-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--drop-shift, -6px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drop-exit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--drop-shift, -6px));
+  }
+}
+
+.settings__drop-menu.is-opening {
+  animation: drop-enter 0.18s var(--ease-out) both;
+}
+
+.settings__drop-menu.is-closing {
+  pointer-events: none;
+  animation: drop-exit 0.14s ease-in both;
+}
+
 /* --- the drawer's panels ---------------------------------------------------
    The panel being left goes the way the tab bar is travelling and the one
    asked for comes in behind it, so a tab change reads as the drawer moving

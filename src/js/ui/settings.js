@@ -8,9 +8,10 @@
  * pool or the league down, sit with them, since all of it is about the league
  * itself rather than about how it is played. Those stay put. Only the rules scroll -
  * which weeks of the season it runs over, how many picks a week and for how
- * many of those weeks, which conferences a college season picks from, how many
- * buy backs, which weeks a buy back can cover, and whether the playoffs carry
- * the regular season's picks over. Native dialog, so the focus
+ * many of those weeks, how many buy backs and which weeks one can cover, which
+ * conferences a college season picks from, and whether the playoffs carry the
+ * regular season's picks over (ruleGroups says why in that order). Native
+ * dialog, so the focus
  * trap, the backdrop, Esc and the top layer are the platform's rather than
  * three hundred lines of ours.
  *
@@ -49,6 +50,7 @@ import {
   afterMotion,
   closeDialog,
   keepOpen,
+  playOnce,
   prefersReducedMotion,
   swapContents,
 } from "./motion.js";
@@ -60,12 +62,12 @@ let current = null;
 /** The rules being edited. Null while the sheet is shut. */
 let draft = null;
 /**
- * Which question the league's box is asking: "add" (which pool to add),
- * "remove" or "delete" (each waiting on its second tap), or null for none.
+ * Which question the take-down box is asking: "remove" or "delete" (each
+ * waiting on its second tap), or null for none.
  */
 let danger = null;
-/** The pool picked in the add question; null until one is tapped (chosenToAdd). */
-let adding = null;
+/** The pools ticked to add, as kind ids. Empty until one is tapped. */
+let adding = new Set();
 /**
  * The pool the open sheet was opened on, as code/kind. Its draft, its name and
  * any question it is asking are that pool's, so a board that becomes another
@@ -111,8 +113,9 @@ const FAILED_ICON = CLOSE_ICON;
  * @param {string|null} [handlers.kind] Which of the league's pools the board
  *   is showing, as a kind id; the rules in the sheet are that pool's.
  * @param {(name:string) => void} [handlers.onRename]
- * @param {(kind:string) => void} [handlers.onAddPool] Add a pool the league
- *   does not run yet, for everyone in it. Picked here before it is called.
+ * @param {(kinds:string[]) => void} [handlers.onAddPools] Add pools the
+ *   league does not run yet, for everyone in it, in the registry's order.
+ *   Ticked here before it is called.
  * @param {(kind:string) => void} [handlers.onRemovePool] Take one pool out of
  *   the league, for everyone in it. Asked for twice here before it is called.
  * @param {(code:string) => void} [handlers.onDeleteLeague] Take the league
@@ -127,7 +130,7 @@ export function renderSettings(
     league = null,
     kind = null,
     onRename,
-    onAddPool,
+    onAddPools,
     onRemovePool,
     onDeleteLeague,
   },
@@ -140,7 +143,7 @@ export function renderSettings(
     canWrite,
     league,
     kind,
-    onAddPool: onAddPool ?? (() => {}),
+    onAddPools: onAddPools ?? (() => {}),
     onRemovePool: onRemovePool ?? (() => {}),
     onDeleteLeague: onDeleteLeague ?? (() => {}),
   };
@@ -206,6 +209,19 @@ function buildSheet(root) {
           <p class="settings__pool" hidden>
             Read-only on this device: the rules can be read here and not changed.
           </p>
+          <div class="settings__add">
+            <p class="settings__label" id="settings-add-label">Pools</p>
+            <div class="settings__choices settings__choices--pools" role="group"
+                 aria-labelledby="settings-add-label">
+              ${KIND_IDS.map(
+                (id) => `
+              <button type="button" class="settings__week" data-add="pick" data-kind="${id}"
+                      aria-pressed="false">${escapeHtml(POOL_KINDS[id].label)}</button>`,
+              ).join("")}
+            </div>
+            <button type="button" class="settings__btn settings__btn--go settings__add-go"
+                    data-add="go" disabled>Add a pool</button>
+          </div>
           <div class="settings__take"></div>
         </div>
         <div class="settings__body"></div>
@@ -219,6 +235,7 @@ function buildSheet(root) {
   const dialog = root.querySelector(".settings");
   const form = root.querySelector(".settings__form");
   const name = root.querySelector(".settings__name");
+  bindDrops(form);
 
   // The name is edited in place: tapping away saves it, and a blank or
   // unchanged field puts the stored name back. Enter blurs the field, which
@@ -266,7 +283,7 @@ function buildSheet(root) {
     openFor = poolOf(current);
     draft = onlyEditable(current.board.rules);
     danger = null;
-    adding = null;
+    adding = new Set();
     keepOpen(dialog);
     paint(root);
     dialog.showModal();
@@ -300,6 +317,11 @@ function buildSheet(root) {
   // pinned head and the rules in the part that scrolls, and both are rebuilt
   // by the same paint.
   form.addEventListener("click", (event) => {
+    const add = event.target.closest("[data-add]");
+    if (add) {
+      addPools(root, dialog, add);
+      return;
+    }
     const take = event.target.closest("[data-danger]");
     if (take) {
       takeDown(root, dialog, take.dataset.danger, take.dataset.kind);
@@ -331,46 +353,93 @@ function buildSheet(root) {
   dialog.addEventListener("close", () => {
     draft = null;
     danger = null;
-    adding = null;
+    adding = new Set();
   });
 }
 
 /**
- * Adding a pool, removing one and deleting the league, each in two taps: the
- * first turns the button into a question, the second acts and shuts the sheet.
- * Each is for everyone in the league, which is why a question is asked at all -
- * and asked in place, in the sheet's own words, rather than in a browser dialog
- * that would look like nothing else on the board. The add question is also
- * which pool: a tap on one picks it (`pick`), and the go button says which.
+ * The pools to add: always open, every kind there is as a pill of the same
+ * size, the ones the league already runs lit and greyed out, the rest ticked
+ * on and off by a tap - as many at once as are wanted. Add puts every one
+ * ticked into the league for everyone in it and shuts the sheet; the board
+ * opens on the first of them once the sheet has gone, like a removal.
  */
-function takeDown(root, dialog, step, picked = null) {
+function addPools(root, dialog, control) {
+  if (control.dataset.add === "pick") {
+    const kind = control.dataset.kind;
+    if (adding.has(kind)) adding.delete(kind);
+    else adding.add(kind);
+    paintAdd(root);
+    return;
+  }
+  const chosen = poolsAdding();
+  if (chosen.length === 0) return;
+  adding = new Set();
+  danger = null;
+  draft = null;
+  closeDialog(dialog).then(() => current.onAddPools(chosen));
+}
+
+/**
+ * The pools ticked to add, in the registry's order, less any the league has
+ * started running since they were ticked - added from another phone, say.
+ */
+function poolsAdding() {
+  const running = new Set(current?.league?.kinds ?? []);
+  return KIND_IDS.filter((id) => adding.has(id) && !running.has(id));
+}
+
+/**
+ * The pools and the button under them, set in place: the pills are built once
+ * with the sheet, so a tap lights its pill with the pill's own transition and
+ * keeps the focus where it was, rather than replacing the row under it.
+ */
+function paintAdd(root) {
+  const { league, canWrite } = current;
+  const running = new Set(league?.kinds ?? []);
+  const chosen = poolsAdding();
+  adding = new Set(chosen);
+
+  for (const pill of root.querySelectorAll('.settings__add [data-add="pick"]')) {
+    const runs = running.has(pill.dataset.kind);
+    pill.setAttribute("aria-pressed", String(runs || adding.has(pill.dataset.kind)));
+    pill.disabled = runs || !canWrite;
+    pill.title = runs ? "Already in the league" : "";
+  }
+
+  const go = root.querySelector('.settings__add [data-add="go"]');
+  go.disabled = !canWrite || chosen.length === 0;
+  go.textContent =
+    chosen.length === 1
+      ? `Add ${POOL_KINDS[chosen[0]].label}`
+      : chosen.length > 1
+        ? `Add ${chosen.length} pools`
+        : "Add a pool";
+  go.title =
+    running.size >= KIND_IDS.length
+      ? "The league already runs every pool there is"
+      : "Adds them for everyone in the league";
+}
+
+/**
+ * Removing a pool and deleting the league, each in two taps: the first turns
+ * the button into a question, the second acts and shuts the sheet. Each is for
+ * everyone in the league and cannot be undone, which is why a question is
+ * asked at all - and asked in place, in the sheet's own words, rather than in
+ * a browser dialog that would look like nothing else on the board.
+ */
+function takeDown(root, dialog, step) {
   const { league, kind } = current;
   switch (step) {
-    case "add":
     case "remove":
     case "delete":
       danger = step;
-      adding = null;
-      paint(root);
-      break;
-    case "pick":
-      adding = picked;
       paint(root);
       break;
     case "cancel":
       danger = null;
-      adding = null;
       paint(root);
       break;
-    // A board for the new pool opens once the sheet has gone, like a removal.
-    case "confirm-add": {
-      const chosen = chosenToAdd();
-      danger = null;
-      adding = null;
-      draft = null;
-      if (chosen) closeDialog(dialog).then(() => current.onAddPool(chosen));
-      break;
-    }
     // The sheet leaves before the league does. Awaited rather than fired and
     // forgotten: removing a pool rebuilds the board underneath, and a sheet
     // still on screen while that happens is a sheet about a pool that is no
@@ -390,67 +459,21 @@ function takeDown(root, dialog, step, picked = null) {
   }
 }
 
-/** The pools a league could add: every kind it does not run yet, in the registry's order. */
-function poolsToAdd(league) {
-  const running = new Set(league?.kinds ?? []);
-  return KIND_IDS.filter((id) => !running.has(id));
-}
-
 /**
- * The pool the add question has picked: the one tapped, or until one is, the
- * other season played the same way as the pool on the board - an NFL winners
- * league adding college is adding College winners far more often than it is
- * adding NFL losers - and failing that the first there is.
- */
-function chosenToAdd() {
-  const missing = poolsToAdd(current?.league);
-  if (missing.includes(adding)) return adding;
-  const objective = POOL_KINDS[current?.kind]?.objective;
-  return missing.find((id) => POOL_KINDS[id].objective === objective) ?? missing[0] ?? null;
-}
-
-/**
- * Adding a pool, taking a pool out of the league, and taking the league down.
- * Pinned in the head with the name and the code, because all of it is about
- * the league rather than about how it is played, and because a button that
- * ends a league for everyone in it should not be something you have to go
+ * Taking a pool out of the league, and taking the league down. Pinned in the
+ * head with the name, the code and the pools to add, because all of it is
+ * about the league rather than about how it is played, and because a button
+ * that ends a league for everyone in it should not be something you have to go
  * looking for at the bottom of a scroll. The last pool cannot go on its own - a
  * league with no board is nothing to open - so that button waits for the
  * league to be deleted instead, and says so on itself rather than in a line
- * under the pair; a league already running every pool has none to add, and
- * that button says so the same way.
+ * under the pair.
  */
 function takeDownMarkup() {
   const { league, kind } = current;
   const pool = POOL_KINDS[kind];
   const name = league?.name ?? "this league";
   const last = (league?.kinds?.length ?? 1) <= 1;
-  const missing = poolsToAdd(league);
-  const chosen = chosenToAdd();
-
-  if (danger === "add" && chosen) {
-    return `
-    <div class="settings__danger">
-      <p class="settings__danger-ask">
-        Add a pool to ${escapeHtml(name)}, for everyone in it.
-      </p>
-      <div class="settings__choices settings__choices--pools" role="group" aria-label="Pool to add">
-        ${missing
-          .map(
-            (id) => `
-        <button type="button" class="settings__week" data-danger="pick" data-kind="${id}"
-                aria-pressed="${id === chosen}">${escapeHtml(POOL_KINDS[id].label)}</button>`,
-          )
-          .join("")}
-      </div>
-      <div class="settings__danger-row">
-        <button type="button" class="settings__btn settings__btn--go"
-                data-danger="confirm-add">Add ${escapeHtml(POOL_KINDS[chosen].label)}</button>
-        <button type="button" class="settings__btn settings__btn--quiet"
-                data-danger="cancel">Not now</button>
-      </div>
-    </div>`;
-  }
 
   if (danger === "remove" && pool) {
     return `
@@ -486,12 +509,6 @@ function takeDownMarkup() {
 
   return `
     <div class="settings__danger">
-      <div class="settings__danger-row">
-        <button type="button" class="settings__btn settings__btn--quiet" data-danger="add"
-                ${missing.length ? "" : "disabled"}
-                title="${missing.length ? "Add a pool to the league, for everyone in it" : "The league already runs every pool there is"}"
-                >Add a pool</button>
-      </div>
       <div class="settings__danger-row">
         <button type="button" class="settings__btn settings__btn--quiet" data-danger="remove"
                 ${last || !pool ? "disabled" : ""}
@@ -577,6 +594,7 @@ function paint(root, keep = null) {
     );
   }
 
+  paintAdd(root);
   paintTake(root, open);
 
   for (const control of root.querySelectorAll(".settings__body [data-rule]")) {
@@ -674,11 +692,22 @@ export function stepDraft(rules, control, seasonWeeks, calendar = null) {
 
 /**
  * The rules as controls, for either sheet that sets a pool's rules (this one,
- * and the new-league sheet in ui/home.js): the run and the counts as steppers
- * - start week, end week, picks a week, how many weeks take two, buy backs -
- * and as pills the conferences a college regular season picks from, the weeks
- * a buy back can cover and, last, whether the playoffs carry the regular
- * season's picks over.
+ * and the new-league sheet in ui/home.js), in four sets, each opened by a
+ * chalk line:
+ *
+ *   the season   start week, end week
+ *   the picks    picks a week, how many weeks take two
+ *   buy backs    how many, and the weeks one can cover
+ *   the teams    the conferences a college regular season picks from, and
+ *                whether the playoffs carry the regular season's picks over
+ *
+ * The order keeps like with like: every count is a stepper and the five of
+ * them run unbroken down the sheet, and every choice - the buy back weeks'
+ * pills, the conferences' dropdown, the playoffs' pair - follows them. It is
+ * also the order the rules lean on each other in: the run bounds the picks,
+ * the picks and the run bound the buy backs, and the count of buy backs sits
+ * right over the weeks it lights. The teams close the sheet, where Playoff
+ * picks has been asked to stay.
  *
  * Every group is always there, so the sheet keeps one shape whatever is set: a
  * group that does not apply to the draft is greyed out and cannot be used.
@@ -713,6 +742,7 @@ export function ruleGroups(rules, calendar, { weeks } = {}) {
   const singles = rules.picksPerWeek < 2;
   const noDoubles = singles || run.length <= 1;
   const noWeeks = rules.buyBacks <= 0;
+  const conferencesKey = `${scope}conferences`;
 
   return `${group({
     key: `${scope}startWeek`,
@@ -735,6 +765,7 @@ export function ruleGroups(rules, calendar, { weeks } = {}) {
     ${group({
       key: `${scope}picksPerWeek`,
       legend: "Picks a week",
+      opens: true,
       controls: stepper("picksPerWeek", rules.picksPerWeek, {
         min: 1,
         // A pool that is already taking two keeps the step down to one, even
@@ -756,28 +787,10 @@ export function ruleGroups(rules, calendar, { weeks } = {}) {
         off: noDoubles,
       }),
     })}
-    ${
-      choices
-        ? group({
-            key: `${scope}conferences`,
-            legend: "Conferences",
-            stack: true,
-            off: !hasRegular,
-            controls: pills(
-              "conferences",
-              choices.map((conference) => ({
-                value: conference,
-                label: conference,
-                on: (rules.conferences ?? choices).includes(conference),
-              })),
-              !hasRegular,
-            ),
-          })
-        : ""
-    }
     ${group({
       key: `${scope}buyBacks`,
       legend: "Buy backs",
+      opens: true,
       // As many as the run has weeks to spend them in: stepping the count up
       // lights weeks as it goes (stepDraft), so the weeks already chosen are
       // not the ceiling here the way they are in the model.
@@ -793,10 +806,31 @@ export function ruleGroups(rules, calendar, { weeks } = {}) {
       off: noWeeks,
       controls: weeksControl(run, noWeeks),
     })}
+    ${
+      choices
+        ? group({
+            key: conferencesKey,
+            legend: "Conferences",
+            opens: true,
+            off: !hasRegular,
+            controls: dropdown(
+              "conferences",
+              choices.map((conference) => ({
+                value: conference,
+                label: conference,
+                on: (rules.conferences ?? choices).includes(conference),
+              })),
+              { key: conferencesKey, legend: "Conferences", off: !hasRegular },
+            ),
+          })
+        : ""
+    }
     ${group({
       key: `${scope}freshPlayoffs`,
       legend: "Playoff picks",
       stack: true,
+      // The teams' set opens here where there are no conferences to choose.
+      opens: !choices,
       off: !(hasRegular && hasRound),
       controls: pills(
         "freshPlayoffs",
@@ -830,6 +864,213 @@ function pills(rule, entries, off = false) {
               ${off ? "disabled" : ""} aria-pressed="${on}">${escapeHtml(label)}</button>`,
     )
     .join("")}</div>`;
+}
+
+/* The dropdown's chevron, the scoreboard's own (ui/league-bar.js), and the
+   tick in a box that is ticked. */
+const DROP_CHEVRON = `<svg class="settings__drop-chevron" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m6 9 6 6 6-6" />
+  </svg>`;
+const DROP_TICK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>`;
+
+/**
+ * The dropdowns that are open, by their group's key, and which way each list
+ * hangs ("down", or "up" where there was no room under it). In the module
+ * rather than on the page because a tick re-plans the draft and the group it
+ * is in is built again (ui/patch.js replaces a group whose markup changed), so
+ * open has to be something the markup says or every tick would shut the list
+ * it was made in. Cleared when the sheet shuts (bindDrops).
+ */
+const openDrops = new Map();
+
+/**
+ * A choice of several from a short list, as a dropdown: a key that says what is
+ * chosen - "All", or the names - and under it, on a tap, the list with a box to
+ * tick on each row. It stays open while the boxes are ticked, so choosing two
+ * of three is two taps and not four; a tap anywhere else, Esc, or the key
+ * again puts it away. The last one ticked stays ticked (stepDraft), so a pool
+ * always picks from somewhere.
+ *
+ * Laid over the rules next to it rather than pushing them down, so the sheet
+ * does not change shape while the list is out. It hangs under its key unless
+ * the rules run out first - the conferences sit near the end of them - and
+ * then it stands on top of it instead, rather than running into the sheet's
+ * foot (setDrop).
+ *
+ * @param {string} rule
+ * @param {{value:string, label:string, on:boolean}[]} entries
+ * @param {{key:string, legend:string, off?:boolean}} options `key` is the
+ *   group's, scope and all, which is what keeps it open across a rebuild.
+ */
+function dropdown(rule, entries, { key, legend, off = false }) {
+  const open = !off && openDrops.has(key);
+  const up = open && openDrops.get(key) === "up";
+  const chosen = entries.filter((entry) => entry.on);
+  const summary =
+    chosen.length === entries.length ? "All" : chosen.map((entry) => entry.label).join(", ");
+  const id = `drop-${key}`;
+  return `
+    <div class="settings__drop${open ? " is-open" : ""}${up ? " settings__drop--up" : ""}"
+         data-drop="${escapeHtml(key)}">
+      <button type="button" class="settings__drop-toggle" aria-expanded="${open}"
+              aria-controls="${escapeHtml(id)}" aria-label="${escapeHtml(`${legend}: ${summary}`)}"
+              ${off ? "disabled" : ""}>
+        <span class="settings__drop-summary">${escapeHtml(summary)}</span>
+        ${DROP_CHEVRON}
+      </button>
+      <div class="settings__drop-menu" id="${escapeHtml(id)}" role="group"
+           aria-label="${escapeHtml(legend)}" ${open ? "" : "hidden"}>
+        ${entries
+          .map(
+            ({ value, label, on }) => `
+        <button type="button" class="settings__drop-option" role="checkbox" data-rule="${rule}"
+                data-value="${escapeHtml(value)}" aria-checked="${on}" ${off ? "disabled" : ""}>
+          <span class="settings__drop-box" aria-hidden="true">${DROP_TICK}</span>
+          <span class="settings__drop-label">${escapeHtml(label)}</span>
+        </button>`,
+          )
+          .join("")}
+      </div>
+    </div>`;
+}
+
+/**
+ * The dropdowns' own behaviour, for a form that holds rule groups: the key
+ * opens and shuts its list, and the list shuts on Esc, on a press or a focus
+ * anywhere outside it, and with the sheet. A tick inside it is the form's own
+ * business - it is a `data-rule` control like any other and goes through
+ * stepDraft - and the list is still open after the repaint because openDrops
+ * says so.
+ *
+ * @param {HTMLFormElement} form
+ */
+export function bindDrops(form) {
+  form.addEventListener("click", (event) => {
+    const toggle = event.target.closest(".settings__drop-toggle");
+    if (!toggle) return;
+    const drop = toggle.closest("[data-drop]");
+    setDrop(drop, !openDrops.has(drop.dataset.drop));
+  });
+
+  // Esc puts the list away and leaves the sheet where it is: the key's press
+  // is answered here, so the dialog never hears it as a request to close.
+  // Whatever has focus - Safari does not focus a button that is tapped, so
+  // the sheet itself can still hold it while the list is out.
+  form.closest("dialog")?.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const drop = form.querySelector(".settings__drop.is-open");
+    if (!drop) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setDrop(drop, false, { refocus: true });
+  });
+
+  // A press or a focus anywhere but the list (and its key) puts it away; the
+  // press itself still lands.
+  const outside = (event) => {
+    for (const drop of form.querySelectorAll(".settings__drop.is-open")) {
+      if (!drop.contains(event.target)) setDrop(drop, false);
+    }
+  };
+  form.ownerDocument.addEventListener("pointerdown", outside, true);
+  form.ownerDocument.addEventListener("focusin", outside, true);
+
+  // Shut with the sheet, so it opens again with every list put away.
+  form.closest("dialog")?.addEventListener("close", () => {
+    for (const drop of form.querySelectorAll(".settings__drop.is-open")) {
+      setDrop(drop, false, { now: true });
+    }
+  });
+}
+
+/**
+ * Open or shut one dropdown where it stands, without a repaint: nothing about
+ * the rules has changed. The list fades out of its key on the way in and back
+ * into it on the way out (drop-enter, menu-exit in motion.css), and is hidden
+ * once it has gone.
+ *
+ * Which way it hangs is decided as it opens, from the rules around it: under
+ * the key while there are rules enough below to lay it over, on top of the key
+ * where there are not and there are above - otherwise it would hang past the
+ * end of the rules and into the sheet's foot. Then the part that scrolls
+ * brings the whole list into view.
+ *
+ * @param {HTMLElement} drop
+ * @param {boolean} open
+ * @param {{refocus?:boolean, now?:boolean}} [options]
+ */
+function setDrop(drop, open, { refocus = false, now = false } = {}) {
+  const key = drop.dataset.drop;
+  const toggle = drop.querySelector(".settings__drop-toggle");
+  const menu = drop.querySelector(".settings__drop-menu");
+  if (open && toggle.disabled) return;
+  drop.classList.toggle("is-open", open);
+  toggle.setAttribute("aria-expanded", String(open));
+  if (refocus) toggle.focus();
+
+  if (open) {
+    menu.classList.remove("is-closing");
+    // The room is measured with the list out of the way: laid over the rules,
+    // it adds to how far they scroll.
+    menu.hidden = true;
+    const room = roomAround(drop, toggle);
+    menu.hidden = false;
+    const need = menu.offsetHeight + 6;
+    const way = room && room.below < need && room.above >= need ? "up" : "down";
+    openDrops.set(key, way);
+    drop.classList.toggle("settings__drop--up", way === "up");
+    if (room) reveal(room.box, [toggle, menu]);
+    playOnce(menu, ["is-opening"], { subtree: false });
+    return;
+  }
+  openDrops.delete(key);
+  if (now || menu.hidden || prefersReducedMotion()) {
+    menu.hidden = true;
+    return;
+  }
+  menu.classList.remove("is-opening");
+  menu.classList.add("is-closing");
+  afterMotion(menu, { subtree: false }).then(() => {
+    menu.classList.remove("is-closing");
+    // Opened again while it was on its way out: leave it showing.
+    if (!openDrops.has(key)) menu.hidden = true;
+  });
+}
+
+/**
+ * How much of the scrolling part there is under a dropdown's key and over it,
+ * scrolled into view or not (setDrop), or null where nothing round it scrolls.
+ */
+function roomAround(drop, toggle) {
+  let box = drop.parentElement;
+  while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+  if (!box) return null;
+  const port = box.getBoundingClientRect();
+  const key = toggle.getBoundingClientRect();
+  return {
+    box,
+    below: port.bottom - key.bottom + (box.scrollHeight - box.scrollTop - box.clientHeight),
+    above: key.top - port.top + box.scrollTop,
+  };
+}
+
+/**
+ * Scroll the part that scrolls just far enough to show the key and its list
+ * whole, with a little of the sheet either side. Both, not the list alone: a
+ * list standing on a key at the foot of the view would otherwise push the key
+ * out of it, and the key is what says what was chosen.
+ */
+function reveal(box, nodes) {
+  const port = box.getBoundingClientRect();
+  const rects = nodes.map((node) => node.getBoundingClientRect());
+  const top = Math.min(...rects.map((rect) => rect.top));
+  const bottom = Math.max(...rects.map((rect) => rect.bottom));
+  const pad = 12;
+  let by = 0;
+  if (bottom > port.bottom - pad) by = bottom - (port.bottom - pad);
+  if (top - by < port.top + pad) by = top - (port.top + pad);
+  if (Math.abs(by) < 1) return;
+  box.scrollBy({ top: by, behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
 
 /**
@@ -961,9 +1202,6 @@ function paintWeeks(box, weeks, rules, animate, weekName = String, off = false) 
  */
 function paintTake(root, animate) {
   const box = root.querySelector(".settings__take");
-  // A pool to add that has since been added from another phone leaves the
-  // question with nothing to ask.
-  if (danger === "add" && !chosenToAdd()) danger = null;
   const html = takeDownMarkup();
   if (takeShowing.get(box) === html) return;
 
@@ -996,11 +1234,18 @@ function paintTake(root, animate) {
 /**
  * One rule: its name and its control beside it. A group that needs the width -
  * the weeks - stacks instead. One that does not apply to the draft (`off`) is
- * greyed out whole, its name with it.
+ * greyed out whole, its name with it. One that `opens` a new set of rules
+ * (ruleGroups) is ruled off from the set above it.
  */
-export function group({ legend, controls, key, stack = false, off = false }) {
+export function group({ legend, controls, key, stack = false, off = false, opens = false }) {
+  const classes = [
+    "settings__group",
+    stack ? "settings__group--stack" : "",
+    opens ? "settings__group--opens" : "",
+    off ? "is-off" : "",
+  ].filter(Boolean);
   return `
-    <div class="settings__group${stack ? " settings__group--stack" : ""}${off ? " is-off" : ""}"
+    <div class="${classes.join(" ")}"
          role="group" data-key="${escapeHtml(key)}" aria-label="${escapeHtml(legend)}"
          ${off ? 'aria-disabled="true"' : ""}>
       <span class="settings__legend">${escapeHtml(legend)}</span>

@@ -13,12 +13,22 @@
  *
  * Found once, kept: a game already found stays found, so a round whose games
  * have kicked off and dropped out of the feed is still on the schedule its
- * results are placed against. A week's list is only ever added to, never
- * reordered, and never past the number of games the round has.
+ * results are placed against. A week's list is never reordered, and never
+ * grows past the number of games the round has.
+ *
+ * But only once the rounds before it are played out. The books post lookahead
+ * lines on a later round before the round that decides it - Georgia against
+ * BYU while BYU still had Indiana to beat - and a round kept off those was a
+ * guess: one of each pair the feed offered, and once kept it shut the real
+ * game out (a team plays once a round). What is kept is held to the same rule
+ * on every run, so a game kept off a lookahead line is dropped again. Results
+ * are only ever added to, so a game found by the rule stays found; one typed
+ * in by hand needs the results of the rounds before it typed in as well.
  */
 
 import { teamKey } from "./odds-api.mjs";
 import { FORMATS, formatOf, isNeutralRound, cfpCanMeet } from "../../src/js/core/playoffs.js";
+import { lineKey } from "../../src/js/core/plan.js";
 
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -50,11 +60,22 @@ const gamesIn = (round) => formatOf(round)?.games[round] ?? 0;
  *   no bracket written in yet, no college game is found at all.
  * @param {Object<string,Array<{home:string, away:string}>>} [args.known] What
  *   earlier runs found, by week.
+ * @param {Object<string,string>} [args.results] "week|team" -> "W" or "L", as
+ *   odds.json keeps them: which earlier rounds are played out, and who lost.
  * @returns {{games:Object<string,Array<{home:string, away:string, neutral?:boolean}>>,
- *            found:Array<{week:number, home:string, away:string}>}} Every game
- *   by week, and the ones this call added.
+ *            found:Array<{week:number, home:string, away:string}>,
+ *            dropped:Array<{week:number, home:string, away:string}>}} Every game
+ *   by week, the ones this call added, and the kept ones it let go.
  */
-export function findPlayoffGames({ plan, events, resolve, isEligible, seeds = null, known = {} }) {
+export function findPlayoffGames({
+  plan,
+  events,
+  resolve,
+  isEligible,
+  seeds = null,
+  known = {},
+  results = {},
+}) {
   const rounds = (plan.weeks ?? []).filter((week) => gamesIn(week.round) > 0);
   const seedOf = new Map((Array.isArray(seeds) ? seeds : []).map((team, at) => [team, at]));
   // Whether a game could be this round's in the bracket it belongs to.
@@ -69,7 +90,35 @@ export function findPlayoffGames({ plan, events, resolve, isEligible, seeds = nu
     Object.entries(known ?? {}).map(([week, list]) => [week, [...(list ?? [])]]),
   );
   const found = [];
-  if (rounds.length === 0) return { games, found };
+  const dropped = [];
+  if (rounds.length === 0) return { games, found, dropped };
+
+  // Whether both teams are through to the week's round: every round before it
+  // is played out - each of its games found and decided, or none found at all,
+  // which leaves nothing known to wait for - and neither team lost in one.
+  const decided = (week, game) => Boolean(results?.[lineKey(week, game.home)]);
+  const through = (week, home, away) => {
+    const earlier = rounds.slice(0, Math.max(0, rounds.findIndex((r) => r.week === week)));
+    return earlier.every((round) => {
+      const list = games[String(round.week)] ?? [];
+      const playedOut =
+        list.length === 0 ||
+        (list.length >= gamesIn(round.round) && list.every((game) => decided(round.week, game)));
+      return playedOut && [home, away].every((team) => results?.[lineKey(round.week, team)] !== "L");
+    });
+  };
+  // Round by round, so a later round is judged against the earlier ones as
+  // they stand once their own lookahead games are gone.
+  for (const round of rounds) {
+    const key = String(round.week);
+    if (!games[key]) continue;
+    const kept = games[key].filter((game) => through(round.week, game.home, game.away));
+    for (const game of games[key]) {
+      if (!kept.includes(game)) dropped.push({ week: round.week, home: game.home, away: game.away });
+    }
+    if (kept.length) games[key] = kept;
+    else delete games[key];
+  }
 
   // Nothing the regular season could still be playing counts: a game after
   // the last regular week's window is a playoff game or nothing.
@@ -98,6 +147,7 @@ export function findPlayoffGames({ plan, events, resolve, isEligible, seeds = nu
       if (gap <= WINDOW_MS && (!round || gap < round.gap)) round = { ...entry, gap };
     }
     if (!round || !belongs(round.round, home, away)) continue;
+    if (!through(round.week, home, away)) continue;
 
     const key = String(round.week);
     const list = games[key] ?? [];
@@ -118,5 +168,5 @@ export function findPlayoffGames({ plan, events, resolve, isEligible, seeds = nu
     games[key] = list;
     found.push({ week: round.week, home, away });
   }
-  return { games, found };
+  return { games, found, dropped };
 }

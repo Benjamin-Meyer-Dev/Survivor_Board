@@ -9282,28 +9282,6 @@
           "home": "Miami",
           "away": "Texas Tech"
         }
-      ],
-      "15": [
-        {
-          "home": "Utah",
-          "away": "Miami",
-          "neutral": true
-        },
-        {
-          "home": "Notre Dame",
-          "away": "Iowa",
-          "neutral": true
-        },
-        {
-          "home": "Georgia",
-          "away": "BYU",
-          "neutral": true
-        },
-        {
-          "home": "Wake Forest",
-          "away": "Boise State",
-          "neutral": true
-        }
       ]
     }
   },

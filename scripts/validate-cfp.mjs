@@ -202,10 +202,52 @@ assert.equal(
   0,
   "with no bracket written in, no college game is a playoff game",
 );
+// The books post lookahead lines on the quarterfinals - one per side of each
+// first-round game - before the first round is played. None of them is a
+// game yet.
+const lookahead = [
+  event("Georgia", "BYU", "2026-12-31"),
+  event("Georgia", "Indiana", "2026-12-31"),
+  event("Wake Forest", "Boise State", "2026-12-31"),
+  event("Wake Forest", "Texas", "2026-12-31"),
+];
+const early = findPlayoffGames({
+  plan,
+  events: lookahead,
+  resolve,
+  isEligible,
+  seeds,
+  known: found.games,
+});
+assert.equal(early.found.length, 0, "no quarterfinal before the first round is played out");
+assert.equal(early.games["15"], undefined);
+// One kept that way by an older run is let go again.
+const healed = findPlayoffGames({
+  plan,
+  events: [],
+  resolve,
+  isEligible,
+  seeds,
+  known: { ...found.games, 15: [{ home: "Georgia", away: "BYU", neutral: true }] },
+});
+assert.equal(healed.games["15"], undefined, "a kept lookahead game is dropped");
+assert.equal(healed.dropped.length, 1);
+
+// The first round played: Indiana, Tennessee, Texas and Miami through.
+const firstResults = {
+  "14|BYU": "L",
+  "14|Indiana": "W",
+  "14|Tennessee": "W",
+  "14|Iowa": "L",
+  "14|Texas": "W",
+  "14|Boise State": "L",
+  "14|Miami": "W",
+  "14|Texas Tech": "L",
+};
 const quarter = findPlayoffGames({
   plan,
   events: [
-    event("Georgia", "Indiana", "2026-12-31"),
+    ...lookahead,
     // Georgia's quarterfinal is against the eight/nine winner only.
     event("Georgia", "Texas Tech", "2026-12-31"),
   ],
@@ -213,9 +255,30 @@ const quarter = findPlayoffGames({
   isEligible,
   seeds,
   known: found.games,
+  results: firstResults,
 });
-assert.deepEqual(quarter.games["15"], [{ home: "Georgia", away: "Indiana", neutral: true }]);
+assert.deepEqual(quarter.games["15"], [
+  { home: "Georgia", away: "Indiana", neutral: true },
+  { home: "Wake Forest", away: "Texas", neutral: true },
+]);
 assert.equal(quarter.games["14"].length, 4, "and what was found before is kept");
+// Three of the four first-round games final is not a round played out.
+const partial = { ...firstResults };
+delete partial["14|Miami"];
+delete partial["14|Texas Tech"];
+assert.equal(
+  findPlayoffGames({
+    plan,
+    events: lookahead,
+    resolve,
+    isEligible,
+    seeds,
+    known: found.games,
+    results: partial,
+  }).found.length,
+  0,
+  "every game of the round before has to be decided",
+);
 
 // ---------------------------------------------------------------------------
 // 4. The board.

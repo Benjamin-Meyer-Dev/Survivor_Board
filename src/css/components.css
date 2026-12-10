@@ -1076,16 +1076,17 @@ button.league-bar__face[aria-expanded="true"] {
   white-space: nowrap;
 }
 
-/* The pools a league can add: up to three names as long as "College winners",
-   which do not share one phone row, so they take two to a row and one left on
-   its own spans it. */
+/* Every pool there is, two to a row and every pill the same size: four names
+   as long as "College winners" do not share one phone row. */
 .settings__choices--pools {
   grid-auto-flow: row;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.settings__choices--pools > :last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+/* One the league already runs: lit, and greyed out because it is in. */
+.settings__choices--pools .settings__week:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .settings__week {
@@ -1128,6 +1129,194 @@ button.league-bar__face[aria-expanded="true"] {
   opacity: 0.4;
 }
 
+/* A new set of rules - the picks, the buy backs, the teams (ruleGroups in
+   ui/settings.js) - ruled off from the set above. Fainter than the lines that
+   split the sheet into its parts or a new league's pools from each other, so
+   it reads as a break inside the rules rather than the end of them. */
+.settings__group--opens {
+  padding-top: var(--sp-4);
+  border-top: 1px dashed var(--line-soft);
+}
+
+/* A choice of several from a short list (the conferences): a key the width of
+   a stepper, so the controls in a set end on one line, saying what is chosen;
+   and under it, laid over the rules below, the list with a box to tick on each
+   row - the scoreboard's pool menu, with a box where that has a check. */
+.settings__drop {
+  position: relative;
+}
+
+.settings__drop-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  /* A stepper: two 40px steps, the 64px count, the 2px between. */
+  min-width: 148px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--chalk);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.settings__drop-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings__drop-toggle:hover:not(:disabled) {
+  border-color: var(--chalk);
+}
+
+.settings__drop.is-open .settings__drop-toggle {
+  border-color: var(--neutral);
+  background: var(--neutral-bg);
+}
+
+.settings__drop-toggle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.settings__drop-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--neutral);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 180ms var(--ease-out, ease);
+}
+
+.settings__drop.is-open .settings__drop-chevron {
+  transform: rotate(180deg);
+}
+
+.settings__drop-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 100%;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--board);
+  box-shadow: var(--shadow-lift);
+  transform-origin: top right;
+}
+
+.settings__drop-menu[hidden] {
+  display: none;
+}
+
+/* No rules enough under the key to lay the list over (setDrop in
+   ui/settings.js): it stands on the key instead, and moves up out of it. */
+.settings__drop--up .settings__drop-menu {
+  --drop-shift: 6px;
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: bottom right;
+}
+
+.settings__drop-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--chalk-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.settings__drop-option[aria-checked="true"] {
+  color: var(--chalk);
+}
+
+.settings__drop-option:focus-visible {
+  outline: none;
+  background: rgb(243 247 241 / 10%);
+  color: var(--chalk);
+}
+
+@media (hover: hover) {
+  .settings__drop-option:hover:not(:disabled) {
+    background: rgb(243 247 241 / 10%);
+    color: var(--chalk);
+  }
+}
+
+.settings__drop-option:active:not(:disabled) {
+  background: rgb(243 247 241 / 16%);
+}
+
+/* The box: an outline, filled in the neutral a chosen pill is filled in once
+   it is ticked, with the tick cut out of it. */
+.settings__drop-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.settings__drop-box svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--on-neutral);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.settings__drop-option[aria-checked="true"] .settings__drop-box {
+  border-color: var(--neutral);
+  background: var(--neutral);
+}
+
+.settings__drop-option[aria-checked="true"] .settings__drop-box svg {
+  visibility: visible;
+}
+
 /* The chalk line closes the scrolling middle off the way the head's opens it,
    so the rules read as the one part of the sheet that moves. */
 .settings__foot {
@@ -1166,6 +1355,13 @@ button.league-bar__face[aria-expanded="true"] {
 .settings__take {
   position: relative;
   margin-top: var(--sp-4);
+}
+
+/* The pools to add, always open: the pills, and the one button that adds
+   every pool ticked, the full width under them. */
+.settings__add-go {
+  width: 100%;
+  margin-top: 8px;
 }
 
 .settings__danger {

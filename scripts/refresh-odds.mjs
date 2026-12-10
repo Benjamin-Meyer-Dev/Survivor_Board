@@ -203,20 +203,34 @@ async function refreshLeague(league, apiKey) {
       .flat()
       .flatMap((game) => [game.home, game.away]),
   ]);
+  // Winners for the board, margins for the fit below. Both come out of the one
+  // scores call, and the free tier only looks back three days, so a margin
+  // this run does not record is one no later run can.
+  const results = { ...(previous.results ?? {}) };
+  const scores = { ...(previous.scores ?? {}) };
+
   // Any playoff games the feed has announced since the last run, laid into the
-  // schedule before anything is priced or placed against it.
+  // schedule before anything is priced or placed against it - once the rounds
+  // before them are played out (scripts/lib/playoffs.mjs).
   const discover = (events, from) => {
-    const { games, found } = findPlayoffGames({
+    const { games, found, dropped } = findPlayoffGames({
       plan,
       events,
       resolve,
       isEligible,
       seeds: playoffs.seeds ?? null,
       known: playoffs.games,
+      results,
     });
-    if (found.length === 0) return;
+    if (found.length === 0 && dropped.length === 0) return;
     playoffs.games = games;
     schedule = withPlayoffGames(fixtures, { playoffs }, plan);
+    for (const game of dropped) {
+      console.log(
+        `  playoffs: dropped week ${game.week}'s ${game.away} at ${game.home}, ` +
+          `kept before the round that decides it was played out.`,
+      );
+    }
     for (const game of found) {
       console.log(
         `  playoffs: week ${game.week} is ${game.away} at ${game.home} (from the ${from}).`,
@@ -225,10 +239,11 @@ async function refreshLeague(league, apiKey) {
   };
 
   let priced = { lines: previous.lines, flags: [], count: 0, total: 0, fresh: {} };
+  let events = [];
   if (week === null) {
     console.log("Season is over. Reading the last scores; lines stay as they were.");
   } else {
-    const events = await fetchEvents(apiKey, sport);
+    events = await fetchEvents(apiKey, sport);
     console.log(`Odds API returned ${events.length} events.`);
     discover(events, "odds feed");
     priced = await priceWeek({
@@ -245,11 +260,6 @@ async function refreshLeague(league, apiKey) {
     });
   }
 
-  // Winners for the board, margins for the fit below. Both come out of the one
-  // scores call, and the free tier only looks back three days, so a margin
-  // this run does not record is one no later run can.
-  const results = { ...(previous.results ?? {}) };
-  const scores = { ...(previous.scores ?? {}) };
   if (scoresDue) {
     await recordResults({
       apiKey,
@@ -262,6 +272,9 @@ async function refreshLeague(league, apiKey) {
       results,
       scores,
     });
+    // The finals just recorded can be what plays a round out, and the next
+    // round's games are already in the feed: kept today, priced tomorrow.
+    discover(events, "odds feed");
   } else {
     console.log("No games played yet. Skipping the scores call.");
   }

@@ -290,15 +290,42 @@ const again = findPlayoffGames({
 });
 assert.equal(again.found.length, 0, "a game already found, or not a playoff game, adds nothing");
 assert.equal(again.games["19"].length, 6);
+const sbLookahead = [event(seeds.AFC[0], seeds.NFC[0], "2027-02-14")];
+assert.equal(
+  findPlayoffGames({ plan, events: sbLookahead, resolve, isEligible, known: first.games }).found
+    .length,
+  0,
+  "a lookahead line on a later round is no game while the wild card round is still to play",
+);
+// The wild card round played, hosts through. The top seeds had the bye.
+const wildcardFinals = Object.fromEntries(
+  first.games["19"].flatMap((game) => [
+    [lineKey(19, game.home), "W"],
+    [lineKey(19, game.away), "L"],
+  ]),
+);
 const final2 = findPlayoffGames({
   plan,
-  events: [event(seeds.AFC[0], seeds.NFC[0], "2027-02-14")],
+  events: sbLookahead,
   resolve,
   isEligible,
   known: first.games,
+  results: wildcardFinals,
 });
 assert.deepEqual(final2.games["22"], [{ home: seeds.AFC[0], away: seeds.NFC[0], neutral: true }]);
 assert.equal(final2.games["19"].length, 6, "and what was found before is kept");
+assert.equal(
+  findPlayoffGames({
+    plan,
+    events: [event(seeds.AFC[0], first.games["19"][0].away, "2027-01-24")],
+    resolve,
+    isEligible,
+    known: first.games,
+    results: wildcardFinals,
+  }).found.length,
+  0,
+  "nor is one with a team the wild card round put out",
+);
 
 const merged = withPlayoffGames(
   { weeks: { 1: schedule.weeks["1"] } },
