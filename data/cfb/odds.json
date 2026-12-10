@@ -1,6 +1,6 @@
 {
   "$comment": "Written by .github/workflows/refresh-odds.yml. Never edit by hand - your change will be overwritten on the next run. Line keys are \"<week>|<team>\", so a market line is found for any team, not just the two the plan names. Same keys in `results`, which is W/L and is what the board marks a locked pick from, and in `scores`, which is the signed margin and is what the rating fit in form.json learns from.",
-  "updatedAt": "2026-12-02T14:00:53Z",
+  "updatedAt": "2026-12-10T14:00:30Z",
   "currentWeek": 13,
   "lines": {
     "1|South Carolina": {
@@ -7615,34 +7615,34 @@
       "kickoff": "2026-11-28T21:15:00Z"
     },
     "13|Arizona": {
-      "spread": -7.5,
-      "total": 54,
+      "spread": 5,
+      "total": 50,
       "source": "market",
-      "winProb": 0.7056,
-      "moneyline": -295,
-      "moneylineProb": 0.7166,
-      "books": 9,
-      "moneylineBooks": 9,
+      "winProb": 0.3601,
+      "moneyline": 175,
+      "moneylineProb": 0.3552,
+      "books": 8,
+      "moneylineBooks": 6,
       "capped": 0,
       "opened": 2.5,
       "openedAt": "2026-11-21T14:00:52Z",
-      "updatedAt": "2026-11-27T14:00:41Z",
-      "kickoff": "2026-11-29T02:00:00Z"
+      "updatedAt": "2026-12-10T14:00:30Z",
+      "kickoff": "2026-12-23T01:30:00Z"
     },
     "13|Arizona State": {
-      "spread": 7.5,
-      "total": 54,
+      "spread": 5,
+      "total": 50,
       "source": "market",
-      "winProb": 0.2944,
-      "moneyline": 235,
-      "moneylineProb": 0.2834,
-      "books": 9,
-      "moneylineBooks": 9,
+      "winProb": 0.3601,
+      "moneyline": 175,
+      "moneylineProb": 0.3552,
+      "books": 8,
+      "moneylineBooks": 6,
       "capped": 0,
       "opened": 2.5,
       "openedAt": "2026-11-21T14:00:52Z",
-      "updatedAt": "2026-11-27T14:00:41Z",
-      "kickoff": "2026-11-29T02:00:00Z"
+      "updatedAt": "2026-12-10T14:00:30Z",
+      "kickoff": "2026-12-23T01:30:00Z"
     },
     "13|Wisconsin": {
       "spread": -9.5,
@@ -9248,14 +9248,6 @@
     "13|Houston": 3,
     "13|Baylor": -3
   },
-  "flags": [],
-  "recommendation": {
-    "picks": {
-      "13": []
-    },
-    "pathProbability": 1,
-    "frontier": null
-  },
   "playoffs": {
     "$comment": "The College Football Playoff as the committee drew it on Selection Day, seeds one to twelve, kept by hand: bowl games share the playoff's dates, so the feed alone cannot tell a playoff game from one. The refresh job finds each round's games among the pairs this bracket allows.",
     "seeds": [
@@ -9290,7 +9282,37 @@
           "home": "Miami",
           "away": "Texas Tech"
         }
+      ],
+      "15": [
+        {
+          "home": "Utah",
+          "away": "Miami",
+          "neutral": true
+        },
+        {
+          "home": "Notre Dame",
+          "away": "Iowa",
+          "neutral": true
+        },
+        {
+          "home": "Georgia",
+          "away": "BYU",
+          "neutral": true
+        },
+        {
+          "home": "Wake Forest",
+          "away": "Boise State",
+          "neutral": true
+        }
       ]
     }
+  },
+  "flags": [],
+  "recommendation": {
+    "picks": {
+      "13": []
+    },
+    "pathProbability": 1,
+    "frontier": null
   }
 }
