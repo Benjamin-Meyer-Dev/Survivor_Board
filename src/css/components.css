@@ -967,11 +967,6 @@ button.league-bar__face[aria-expanded="true"] {
    what decides how many week pills fit on a line, and taking it in would
    trade the row of weeks a shorter sheet was meant to fit for another line of
    them. */
-/* The space between the rules is each rule's own margin rather than a gap on
-   the column. The weeks group comes and goes with the pool's buy backs and
-   grows and shrinks on the way (paint in ui/settings.js), and a gap is kept
-   for a row of no height - so a group shrunk to nothing would leave its share
-   of the space behind and the sheet would jump by it at the end. */
 .settings__body {
   display: grid;
   align-content: start;
@@ -979,11 +974,34 @@ button.league-bar__face[aria-expanded="true"] {
   overflow-y: auto;
 }
 
-.settings__body > * {
+/* The pools the league could add, first in the part that scrolls, chalked
+   off from the rules under them by the full-bleed line that splits the
+   sheet's other parts: the pools are the league's, the rules one pool's. */
+.settings__add {
+  margin: 0 calc(-1 * var(--sp-5)) var(--sp-4);
+  padding: 0 var(--sp-5) var(--sp-4);
+  border-bottom: var(--dash);
+}
+
+.settings__add > .settings__label:first-child {
+  margin-top: 0;
+}
+
+/* The space between the rules is each rule's own margin rather than a gap on
+   the column. The weeks group comes and goes with the pool's buy backs and
+   grows and shrinks on the way (paint in ui/settings.js), and a gap is kept
+   for a row of no height - so a group shrunk to nothing would leave its share
+   of the space behind and the sheet would jump by it at the end. */
+.settings__rules {
+  display: grid;
+  align-content: start;
+}
+
+.settings__rules > * {
   --motion-gap: var(--sp-4);
 }
 
-.settings__body > * + * {
+.settings__rules > * + * {
   margin-block-start: var(--sp-4);
 }
 
@@ -1138,9 +1156,9 @@ button.league-bar__face[aria-expanded="true"] {
   border-top: 1px dashed var(--line-soft);
 }
 
-/* A choice of several from a short list (the conferences): a key the width of
-   a stepper, so the controls in a set end on one line, saying what is chosen;
-   and under it, laid over the rules below, the list with a box to tick on each
+/* A choice of several from a list (the conferences): a key the width of a
+   stepper, so the controls in a set end on one line, saying what is chosen;
+   and hung from it, over the whole sheet, the list with a box to tick on each
    row - the scoreboard's pool menu, with a box where that has a check. */
 .settings__drop {
   position: relative;
@@ -1210,33 +1228,42 @@ button.league-bar__face[aria-expanded="true"] {
   transform: rotate(180deg);
 }
 
+/* A popover: in the top layer over the whole sheet, so the part that scrolls
+   neither clips it nor has to scroll to show it. Fixed to the screen and hung
+   from its key by placeDrop (ui/settings.js), which is why the platform's
+   centring is undone here. Six and a half rows tall at most - the half row
+   says there are more - and the rest scrolls inside it. */
 .settings__drop-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 5;
-  display: grid;
-  gap: 2px;
+  --drop-max: 290px;
+  position: fixed;
+  inset: auto;
   box-sizing: border-box;
-  min-width: 100%;
+  max-height: var(--drop-max);
+  margin: 0;
   padding: 6px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--board);
+  color: var(--chalk);
   box-shadow: var(--shadow-lift);
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
   transform-origin: top right;
 }
 
-.settings__drop-menu[hidden] {
-  display: none;
+/* Laid out only while it is up: a display of ours on the list itself would
+   beat the platform's display: none on one that is put away. */
+.settings__drop-menu:popover-open {
+  display: grid;
+  gap: 2px;
 }
 
-/* No rules enough under the key to lay the list over (setDrop in
-   ui/settings.js): it stands on the key instead, and moves up out of it. */
+/* No room on the screen under the key (placeDrop in ui/settings.js): the list
+   stands on the key instead, and moves up out of it. */
 .settings__drop--up .settings__drop-menu {
   --drop-shift: 6px;
-  top: auto;
-  bottom: calc(100% + 6px);
   transform-origin: bottom right;
 }
 
@@ -1358,7 +1385,7 @@ button.league-bar__face[aria-expanded="true"] {
 }
 
 /* The pools to add, always open: the pills, and the one button that adds
-   every pool ticked, the full width under them. */
+   every pool ticked, the full width under them (.settings__add above). */
 .settings__add-go {
   width: 100%;
   margin-top: 8px;
@@ -2960,6 +2987,11 @@ button.league-bar__face[aria-expanded="true"] {
   border-top-color: var(--safe);
 }
 
+/* A graded week of the coach's run after a loss: its chalk, solid. */
+.route__swatch--tracked {
+  border-top-style: solid;
+}
+
 .route__swatch--lost {
   border-top-style: solid;
   border-top-color: var(--danger);
@@ -3185,6 +3217,14 @@ button.league-bar__face[aria-expanded="true"] {
   stroke: var(--buyback);
 }
 
+/* The coach's weeks after a loss that have been played (core/ghost.js): the
+   coach's chalk, the same as its dashes, but solid now the weeks are graded.
+   Not green, because the run that went on was the coach's, not yours. */
+.route__line--tracked {
+  stroke: var(--neutral);
+  opacity: 0.9;
+}
+
 /* A mark a week, ringed in the turf so it stays whole where the lines cross.
    Your route's marks stand on the coach's, so a week the two routes agree on
    shows one mark. */
@@ -3205,8 +3245,10 @@ button.league-bar__face[aria-expanded="true"] {
 }
 
 /* A week that has been played wears its result, the way the field's marks do:
-   green for a week survived, the danger red where one went down. */
-.route__dot--played {
+   green for a week survived, the danger red where one went down. So does a
+   graded week on the coach's run after a loss. */
+.route__dot--played,
+.route__dot--tracked {
   background: var(--safe);
 }
 
@@ -3808,14 +3850,57 @@ button.league-bar__face[aria-expanded="true"] {
   color: var(--chalk);
 }
 
-/* The box score: a label over a figure, set the way the readout above sets its
-   own, so the ending is the board's last stat line. It wraps a stat to a
-   second row before it squeezes one. */
+/* The box score, in groups (reviewMarkup in ui/notices.js): your run under the
+   headline, then the coach's picks after the loss, then its picks all season.
+   On a phone each group takes its own row, at the same 6px apart the rows of
+   one list are, so the band is no taller for being grouped. Where there is
+   the width the groups stand side by side. */
+.review__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 40px;
+  margin-top: 8px;
+}
+
+.review__group {
+  display: flex;
+  min-width: 0;
+}
+
+/* What a group is about, set beside its figures over two lines and ruled off
+   from them, as a row header is. It is the height of a label over a figure,
+   so it adds no height to the row. */
+.review__head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: none;
+  /* The longest heading's width, so where two of them stand one over the other
+     on a phone their rules line up. */
+  box-sizing: content-box;
+  min-width: 6.4em;
+  margin-right: 12px;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chalk-2);
+  white-space: nowrap;
+}
+
+/* A label over a figure, set the way the readout above sets its own, so the
+   ending is the board's last stat line. It wraps a stat to a second row
+   before it squeezes one. Sixteen between them is what lets the coach's row
+   (a heading and four figures) fit in one line on a 360 phone. */
 .review__stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
-  margin: 8px 0 0;
+  gap: 6px 16px;
+  margin: 0;
 }
 
 .review__stat {

@@ -5,6 +5,19 @@
   "rules": {
     "picksPerWeek": 2,
     "conferences": ["SEC", "Big Ten", "Big 12"],
+    "conferenceChoices": [
+      "SEC",
+      "Big Ten",
+      "Big 12",
+      "ACC",
+      "American",
+      "C-USA",
+      "MAC",
+      "Mountain West",
+      "Pac-12",
+      "Sun Belt",
+      "Independents"
+    ],
     "reuseTeams": false,
     "opponentMustBeFbs": true,
     "winCondition": "straight-up",

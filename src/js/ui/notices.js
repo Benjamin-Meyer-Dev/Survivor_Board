@@ -23,7 +23,7 @@
  * still play.
  */
 
-import { escapeHtml, formatPercent, formatSpread, weekPhrase, weekTag } from "../core/format.js";
+import { escapeHtml, formatPercent, formatSpread, weekPhrase } from "../core/format.js";
 import { prefersReducedMotion, swapContents } from "./motion.js";
 
 /**
@@ -111,7 +111,8 @@ export function renderNotices(root, { store = null, board = null, message = "", 
  * the season as a drive chart from kickoff, stopped with a chalk cross on the
  * week it ended; the game that did it, with the margin, as the headline; and
  * under it a box score - the line, the chance the week gave you, how far the
- * drive got, and what the coach had called instead.
+ * drive got, and what the coach had called instead - with the coach's own
+ * picks since the loss, and over the season, as groups of their own under it.
  *
  * @param {HTMLElement|null} root
  * @param {object|null} board Null, or a board that is still alive: either way
@@ -149,7 +150,15 @@ function reviewMarkup(board) {
   // The box score under the headline: a label over a figure, the way the
   // readout above sets its own, so the ending reads as the board's last stat
   // line rather than a sentence about it.
-  const stats = [];
+  //
+  // In groups, because it is about two different runs. The first is yours and
+  // stands under the headline, which is its heading. After it comes the coach,
+  // who kept picking for the pool after the loss (core/ghost.js), and then the
+  // coach's picks over the whole season. These were all in one list, so "Ghost
+  // run 5-0" beside "Coach's calls 5-0" read as the same number given twice
+  // under two names.
+  const groups = [];
+  const yours = [];
 
   // The line the game was played at - what the market made of the pick, which
   // is what makes the result an upset - and the chance the week gave you.
@@ -157,14 +166,10 @@ function reviewMarkup(board) {
     .map((loss) => gameOf(loss.team)?.spread)
     .filter(Number.isFinite)
     .map((spread) => (spread === 0 ? "PK" : formatSpread(spread)));
-  if (spreads.length) stats.push({ label: "The line", value: escapeHtml(spreads.join(" / ")) });
+  if (spreads.length) yours.push({ label: "Line", value: escapeHtml(spreads.join(" / ")) });
   if (Number.isFinite(ended?.pathWinProb)) {
-    stats.push({ label: "Your shot", value: escapeHtml(formatPercent(ended.pathWinProb, 1)) });
+    yours.push({ label: "Win chance", value: escapeHtml(formatPercent(ended.pathWinProb, 1)) });
   }
-
-  // How far the drive got, out of how far it had to go.
-  const survived = board.weeks.filter((entry) => entry.week < week).length;
-  stats.push({ label: "Survived", value: `${survived} of ${board.weeks.length}` });
 
   // The road not taken: what the coach had called that week (week.recommended,
   // the call as it stood when the slot was locked) wherever it was not the
@@ -173,8 +178,8 @@ function reviewMarkup(board) {
   const calls = ended?.recommended ?? [];
   const others = calls.filter((call) => !locked.has(call.team));
   if (calls.length) {
-    stats.push({
-      label: "Coach had",
+    yours.push({
+      label: "Coach's pick",
       value: others.length
         ? others
             .map(
@@ -182,34 +187,65 @@ function reviewMarkup(board) {
                 `${escapeHtml(call.team)}${call.result ? MARKS[call.result === "W" ? "won" : "lost"] : ""}`,
             )
             .join(" ")
-        : "Same pick",
+        : "Same",
       team: true,
     });
   }
 
-  const used = board.buyBack?.used ?? 0;
-  if (used) stats.push({ label: "Buy backs", value: `${used} used` });
+  // How far the drive got, out of how far it had to go.
+  const survived = board.weeks.filter((entry) => entry.week < week).length;
+  yours.push({ label: "Weeks survived", value: `${survived} of ${board.weeks.length}` });
 
-  // The coach's ghost run since the loss (core/ghost.js): its record on the
-  // weeks played, and the week its own first loss would have ended it.
+  const used = board.buyBack?.used ?? 0;
+  if (used) yours.push({ label: "Buy backs used", value: String(used) });
+  groups.push({ head: null, stats: yours });
+
+  // How often the coach's picks came through, set against how likely it said
+  // they were. Picks it gave 80% should win about four times in five.
+  const scored = (record) => [
+    { label: "Avg win chance", value: formatPercent(record.said, 0) },
+    { label: "Win rate", value: formatPercent(record.won / record.calls, 0) },
+  ];
+
+  // The coach's own run after the loss (core/ghost.js): its record on the
+  // weeks played so far, and whether it would still be in. Its first loss is
+  // the week it would have gone out.
   const ghost = board.ghostRecord;
-  if (ghost && ghost.won + ghost.lost > 0) {
-    stats.push({ label: "Ghost run", value: `${ghost.won}-${ghost.lost}` });
-    stats.push({
-      label: "Ghost out",
-      value: escapeHtml(ghost.outWeek ? weekTag(board, ghost.outWeek) : "Still in"),
+  const coach = board.coachRecord;
+  // Every graded pick the coach made in this pool came after the loss. That
+  // happens when the run ended before any lock saved the coach's call, and
+  // then the season's record is the same picks again, so they are one group.
+  const onlyAfter = Boolean(
+    ghost &&
+    coach &&
+    coach.weeks.every((entry) => entry.ghost) &&
+    coach.calls === ghost.won + ghost.lost,
+  );
+  if (ghost) {
+    // A playoff round by its short name ("DIV"), any other week by its number,
+    // as the readout above names the week the pool went out.
+    const outAt = board.weeks.find((entry) => entry.week === ghost.outWeek);
+    const outTag = outAt?.round ? outAt.short : `Wk ${ghost.outWeek}`;
+    groups.push({
+      head: ["Coach after", "your loss"],
+      stats: [
+        { label: "Record", value: `${ghost.won}-${ghost.lost}` },
+        {
+          label: "Survival",
+          value: escapeHtml(ghost.outWeek ? `Out ${outTag}` : "Alive"),
+        },
+        ...(onlyAfter ? scored(coach) : []),
+      ],
     });
   }
 
-  // The coach's calls in this pool all season, graded on what it called rather
-  // than on what was locked: how many came through, and how often it said
-  // they would against how often they did.
-  const coach = board.coachRecord;
-  if (coach) {
-    stats.push({ label: "Coach's calls", value: `${coach.won}-${coach.lost}` });
-    stats.push({
-      label: "Said / came in",
-      value: `${formatPercent(coach.said, 0)} / ${formatPercent(coach.won / coach.calls, 0)}`,
+  // The coach's picks in this pool all season, graded on what it picked
+  // rather than on what was locked: the weeks it was alive, where a lock saved
+  // its pick, and the weeks after the loss.
+  if (coach && !onlyAfter) {
+    groups.push({
+      head: ["Coach all", "season"],
+      stats: [{ label: "Record", value: `${coach.won}-${coach.lost}` }, ...scored(coach)],
     });
   }
 
@@ -223,13 +259,33 @@ function reviewMarkup(board) {
     <span class="review__mark" aria-hidden="true">Survive</span>
     ${driveOf(board)}
     <strong class="review__title"><span class="u-visually-hidden">Season over in ${escapeHtml(weekPhrase(board, week))}${ended?.round ? "" : ` of ${last}`}: </span>${escapeHtml(title)}</strong>
-    <dl class="review__stats">${stats
-      .map(
-        (stat) =>
-          `<div class="review__stat${stat.team ? " review__stat--team" : ""}"><dt>${stat.label}</dt><dd>${stat.value}</dd></div>`,
-      )
-      .join("")}</dl>
+    <div class="review__groups">${groups.map(groupOf).join("")}</div>
   </div>`;
+}
+
+/**
+ * One group of the box score: what it is about, beside its figures. The run's
+ * own group has the headline above it as its heading, so it carries none.
+ *
+ * The heading stands to the left of the figures, set over two lines, rather
+ * than on a line of its own above them. On a phone the band and the chart
+ * share whatever height the board leaves, so a line added here is a line
+ * taken off the chart.
+ *
+ * @param {{head: string[]|null, stats: Array<{label:string, value:string,
+ *   team?:boolean}>}} group `head` is the heading's two lines.
+ */
+function groupOf({ head, stats }) {
+  const list = stats
+    .map(
+      (stat) =>
+        `<div class="review__stat${stat.team ? " review__stat--team" : ""}"><dt>${stat.label}</dt><dd>${stat.value}</dd></div>`,
+    )
+    .join("");
+  const heading = head
+    ? `<b class="review__head">${head.map((line) => `<span>${escapeHtml(line)}</span>`).join(" ")}</b>`
+    : "";
+  return `<div class="review__group${head ? " review__group--headed" : ""}">${heading}<dl class="review__stats">${list}</dl></div>`;
 }
 
 /** Whether a pick the coach had would have come through its game. */

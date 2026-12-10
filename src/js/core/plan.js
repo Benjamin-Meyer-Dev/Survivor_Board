@@ -533,14 +533,18 @@ function allTeams(teams) {
 }
 
 /**
- * The conferences a pool can narrow its regular season to, or null where it
- * cannot: the plan's own list, when teams.json is grouped by exactly those
- * names and there is more than one of them. College is (SEC, Big Ten, Big 12);
- * the NFL's file is grouped by division and every team is always eligible, so
- * it offers no choice and its list filters nothing.
+ * The conferences a pool can pick its regular season from, or null where it
+ * cannot: the plan's list of them (`conferenceChoices`, else `conferences`),
+ * when teams.json is grouped by exactly those names and there is more than one
+ * of them. College offers every FBS conference and the independents, and
+ * plays SEC, Big Ten and Big 12 until told otherwise (mergeRules); the NFL's
+ * file is grouped by division and every team is always eligible, so it offers
+ * no choice and its list filters nothing.
  */
 export function conferenceChoices(planRules, teams) {
-  const named = Array.isArray(planRules?.conferences) ? planRules.conferences : [];
+  const offered = Array.isArray(planRules?.conferenceChoices) ? planRules.conferenceChoices : [];
+  const own = Array.isArray(planRules?.conferences) ? planRules.conferences : [];
+  const named = offered.length ? offered : own;
   const groups = Object.keys(teams?.conferences ?? {});
   if (named.length < 2 || groups.length === 0) return null;
   return groups.every((group) => named.includes(group)) ? [...named] : null;

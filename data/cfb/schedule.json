@@ -1,5 +1,5 @@
 {
-  "$comment": "Every 2026 game involving an SEC, Big Ten or Big 12 team, weeks 1-13. A team whose name is absent from data/ratings.json is FCS, which makes that game an invalid pick under the pool rules.",
+  "$comment": "Every 2026 regular-season game with an FBS team in it, weeks 1-13 (ESPN's FBS scoreboard, whose week numbers are these). A team whose name is absent from data/ratings.json is FCS, which makes that game an invalid pick under the pool rules.",
   "weeks": {
     "1": [
       {
@@ -196,6 +196,211 @@
         "away": "Wisconsin",
         "home": "Notre Dame",
         "neutral": true
+      },
+      {
+        "away": "North Carolina",
+        "home": "TCU",
+        "neutral": true
+      },
+      {
+        "away": "San Jose State",
+        "home": "USC"
+      },
+      {
+        "away": "NC State",
+        "home": "Virginia"
+      },
+      {
+        "away": "Jacksonville State",
+        "home": "North Dakota State"
+      },
+      {
+        "away": "Sacramento State",
+        "home": "Eastern Michigan"
+      },
+      {
+        "away": "New Mexico State",
+        "home": "Florida State"
+      },
+      {
+        "away": "Hawaii",
+        "home": "Stanford"
+      },
+      {
+        "away": "Memphis",
+        "home": "UNLV"
+      },
+      {
+        "away": "UAlbany",
+        "home": "Buffalo"
+      },
+      {
+        "away": "Merrimack",
+        "home": "Delaware"
+      },
+      {
+        "away": "West Georgia",
+        "home": "Kennesaw State"
+      },
+      {
+        "away": "Akron",
+        "home": "Wake Forest"
+      },
+      {
+        "away": "San Jose State",
+        "home": "Eastern Michigan"
+      },
+      {
+        "away": "North Carolina A&T",
+        "home": "Georgia State"
+      },
+      {
+        "away": "Miami",
+        "home": "Stanford"
+      },
+      {
+        "away": "Bryant",
+        "home": "Army"
+      },
+      {
+        "away": "Tarleton State",
+        "home": "Bowling Green"
+      },
+      {
+        "away": "Liberty",
+        "home": "James Madison"
+      },
+      {
+        "away": "New Hampshire",
+        "home": "Syracuse"
+      },
+      {
+        "away": "Lafayette",
+        "home": "UConn"
+      },
+      {
+        "away": "Miami (OH)",
+        "home": "Pittsburgh"
+      },
+      {
+        "away": "Duquesne",
+        "home": "Air Force"
+      },
+      {
+        "away": "Rhode Island",
+        "home": "Temple"
+      },
+      {
+        "away": "Maine",
+        "home": "App State"
+      },
+      {
+        "away": "The Citadel",
+        "home": "Charlotte"
+      },
+      {
+        "away": "Tulane",
+        "home": "Duke"
+      },
+      {
+        "away": "Towson",
+        "home": "Navy"
+      },
+      {
+        "away": "Fordham",
+        "home": "North Dakota State"
+      },
+      {
+        "away": "UT Rio Grande Valley",
+        "home": "UTSA"
+      },
+      {
+        "away": "Alcorn State",
+        "home": "Southern Miss"
+      },
+      {
+        "away": "Wyoming",
+        "home": "Colorado State"
+      },
+      {
+        "away": "Norfolk State",
+        "home": "Old Dominion"
+      },
+      {
+        "away": "Charleston Southern",
+        "home": "Georgia Southern"
+      },
+      {
+        "away": "Eastern Kentucky",
+        "home": "Jacksonville State"
+      },
+      {
+        "away": "Arkansas State",
+        "home": "Memphis"
+      },
+      {
+        "away": "Houston Christian",
+        "home": "Rice"
+      },
+      {
+        "away": "SE Louisiana",
+        "home": "South Alabama"
+      },
+      {
+        "away": "FIU",
+        "home": "South Florida"
+      },
+      {
+        "away": "Sam Houston",
+        "home": "Troy"
+      },
+      {
+        "away": "Idaho State",
+        "home": "Utah State"
+      },
+      {
+        "away": "Northwestern State",
+        "home": "Louisiana Tech"
+      },
+      {
+        "away": "VMI",
+        "home": "Virginia Tech"
+      },
+      {
+        "away": "Murray State",
+        "home": "Middle Tennessee"
+      },
+      {
+        "away": "Lamar",
+        "home": "Louisiana"
+      },
+      {
+        "away": "Mercyhurst",
+        "home": "New Mexico State"
+      },
+      {
+        "away": "Portland State",
+        "home": "San Diego State"
+      },
+      {
+        "away": "UNLV",
+        "home": "Hawaii"
+      },
+      {
+        "away": "Central Michigan",
+        "home": "New Mexico"
+      },
+      {
+        "away": "Mississippi Valley State",
+        "home": "Sacramento State"
+      },
+      {
+        "away": "Western Kentucky",
+        "home": "Nevada"
+      },
+      {
+        "away": "SMU",
+        "home": "Florida State"
       }
     ],
     "2": [
@@ -354,6 +559,194 @@
       {
         "away": "Louisiana",
         "home": "USC"
+      },
+      {
+        "away": "Florida A&M",
+        "home": "Miami"
+      },
+      {
+        "away": "Villanova",
+        "home": "Louisville"
+      },
+      {
+        "away": "Richmond",
+        "home": "NC State"
+      },
+      {
+        "away": "Norfolk State",
+        "home": "Virginia"
+      },
+      {
+        "away": "South Florida",
+        "home": "Army"
+      },
+      {
+        "away": "App State",
+        "home": "East Carolina"
+      },
+      {
+        "away": "Wagner",
+        "home": "James Madison"
+      },
+      {
+        "away": "Wofford",
+        "home": "Kent State"
+      },
+      {
+        "away": "Gardner-Webb",
+        "home": "Liberty"
+      },
+      {
+        "away": "East Tennessee State",
+        "home": "North Carolina"
+      },
+      {
+        "away": "Old Dominion",
+        "home": "Virginia Tech"
+      },
+      {
+        "away": "Colgate",
+        "home": "Central Michigan"
+      },
+      {
+        "away": "Holy Cross",
+        "home": "Miami (OH)"
+      },
+      {
+        "away": "Stony Brook",
+        "home": "Ball State"
+      },
+      {
+        "away": "Robert Morris",
+        "home": "Akron"
+      },
+      {
+        "away": "Rice",
+        "home": "Notre Dame"
+      },
+      {
+        "away": "California",
+        "home": "Syracuse"
+      },
+      {
+        "away": "UTSA",
+        "home": "Texas State"
+      },
+      {
+        "away": "Central Connecticut",
+        "home": "Toledo"
+      },
+      {
+        "away": "UL Monroe",
+        "home": "UAB"
+      },
+      {
+        "away": "Sacred Heart",
+        "home": "UMass"
+      },
+      {
+        "away": "UNLV",
+        "home": "North Texas"
+      },
+      {
+        "away": "Mercyhurst",
+        "home": "New Mexico"
+      },
+      {
+        "away": "UC Davis",
+        "home": "SMU"
+      },
+      {
+        "away": "Alabama State",
+        "home": "Troy"
+      },
+      {
+        "away": "Northern Colorado",
+        "home": "Wyoming"
+      },
+      {
+        "away": "Memphis",
+        "home": "Boise State"
+      },
+      {
+        "away": "Buffalo",
+        "home": "FIU"
+      },
+      {
+        "away": "Jacksonville State",
+        "home": "Ohio"
+      },
+      {
+        "away": "Monmouth",
+        "home": "Western Michigan"
+      },
+      {
+        "away": "West Georgia",
+        "home": "Arkansas State"
+      },
+      {
+        "away": "Southern Utah",
+        "home": "Colorado State"
+      },
+      {
+        "away": "Georgia State",
+        "home": "Kennesaw State"
+      },
+      {
+        "away": "Middle Tennessee",
+        "home": "Marshall"
+      },
+      {
+        "away": "Lindenwood",
+        "home": "Missouri State"
+      },
+      {
+        "away": "Illinois State",
+        "home": "Northern Illinois"
+      },
+      {
+        "away": "Tulsa",
+        "home": "Sam Houston"
+      },
+      {
+        "away": "South Alabama",
+        "home": "Tulane"
+      },
+      {
+        "away": "Fordham",
+        "home": "Coastal Carolina"
+      },
+      {
+        "away": "Navy",
+        "home": "Florida Atlantic"
+      },
+      {
+        "away": "Cal Poly",
+        "home": "San Jose State"
+      },
+      {
+        "away": "Texas Southern",
+        "home": "UTEP"
+      },
+      {
+        "away": "Georgia Southern",
+        "home": "Clemson"
+      },
+      {
+        "away": "North Dakota State",
+        "home": "Air Force"
+      },
+      {
+        "away": "Sacramento State",
+        "home": "Fresno State"
+      },
+      {
+        "away": "Montana State",
+        "home": "Nevada"
+      },
+      {
+        "away": "New Mexico State",
+        "home": "Hawaii"
       }
     ],
     "3": [
@@ -518,6 +911,146 @@
       {
         "away": "Purdue",
         "home": "UCLA"
+      },
+      {
+        "away": "Syracuse",
+        "home": "Pittsburgh"
+      },
+      {
+        "away": "Miami",
+        "home": "Wake Forest"
+      },
+      {
+        "away": "Coastal Carolina",
+        "home": "Delaware"
+      },
+      {
+        "away": "North Carolina",
+        "home": "Clemson"
+      },
+      {
+        "away": "Mercer",
+        "home": "Georgia Tech"
+      },
+      {
+        "away": "North Texas",
+        "home": "Texas State"
+      },
+      {
+        "away": "Wyoming",
+        "home": "Central Michigan"
+      },
+      {
+        "away": "Maine",
+        "home": "Boston College"
+      },
+      {
+        "away": "Temple",
+        "home": "Toledo"
+      },
+      {
+        "away": "Wagner",
+        "home": "California"
+      },
+      {
+        "away": "SMU",
+        "home": "Louisville"
+      },
+      {
+        "away": "Stonehill",
+        "home": "UMass"
+      },
+      {
+        "away": "Duquesne",
+        "home": "Washington State"
+      },
+      {
+        "away": "Stanford",
+        "home": "Duke"
+      },
+      {
+        "away": "Ball State",
+        "home": "Liberty"
+      },
+      {
+        "away": "SE Louisiana",
+        "home": "UL Monroe"
+      },
+      {
+        "away": "FIU",
+        "home": "Florida Atlantic"
+      },
+      {
+        "away": "East Carolina",
+        "home": "Old Dominion"
+      },
+      {
+        "away": "Marshall",
+        "home": "Missouri State"
+      },
+      {
+        "away": "Georgia Southern",
+        "home": "Jacksonville State"
+      },
+      {
+        "away": "UT Martin",
+        "home": "Memphis"
+      },
+      {
+        "away": "Nevada",
+        "home": "Middle Tennessee"
+      },
+      {
+        "away": "Western Michigan",
+        "home": "Rice"
+      },
+      {
+        "away": "Nicholls",
+        "home": "Sam Houston"
+      },
+      {
+        "away": "Ohio",
+        "home": "South Alabama"
+      },
+      {
+        "away": "Delaware State",
+        "home": "South Florida"
+      },
+      {
+        "away": "UConn",
+        "home": "Southern Miss"
+      },
+      {
+        "away": "UAB",
+        "home": "Louisiana"
+      },
+      {
+        "away": "East Texas A&M",
+        "home": "Tulsa"
+      },
+      {
+        "away": "Charlotte",
+        "home": "App State"
+      },
+      {
+        "away": "South Dakota",
+        "home": "Boise State"
+      },
+      {
+        "away": "James Madison",
+        "home": "San Diego State"
+      },
+      {
+        "away": "North Dakota State",
+        "home": "Sacramento State"
+      },
+      {
+        "away": "Montana",
+        "home": "Oregon State"
+      },
+      {
+        "away": "Fresno State",
+        "home": "San Jose State"
       }
     ],
     "4": [
@@ -628,6 +1161,182 @@
       {
         "away": "Arizona",
         "home": "Washington State"
+      },
+      {
+        "away": "Liberty",
+        "home": "Coastal Carolina"
+      },
+      {
+        "away": "Army",
+        "home": "Temple"
+      },
+      {
+        "away": "Navy",
+        "home": "UAB"
+      },
+      {
+        "away": "Clemson",
+        "home": "California"
+      },
+      {
+        "away": "UNLV",
+        "home": "Akron"
+      },
+      {
+        "away": "Virginia Tech",
+        "home": "Boston College"
+      },
+      {
+        "away": "Ball State",
+        "home": "Kent State"
+      },
+      {
+        "away": "Wake Forest",
+        "home": "Louisville"
+      },
+      {
+        "away": "Bucknell",
+        "home": "Pittsburgh"
+      },
+      {
+        "away": "San Diego State",
+        "home": "Toledo"
+      },
+      {
+        "away": "Colorado State",
+        "home": "UTSA"
+      },
+      {
+        "away": "Lindenwood",
+        "home": "Eastern Michigan"
+      },
+      {
+        "away": "Northern Illinois",
+        "home": "Georgia State"
+      },
+      {
+        "away": "Central Arkansas",
+        "home": "Florida State"
+      },
+      {
+        "away": "Hawaii",
+        "home": "Wyoming"
+      },
+      {
+        "away": "Robert Morris",
+        "home": "Buffalo"
+      },
+      {
+        "away": "William & Mary",
+        "home": "Duke"
+      },
+      {
+        "away": "Gardner-Webb",
+        "home": "Marshall"
+      },
+      {
+        "away": "UConn",
+        "home": "Miami (OH)"
+      },
+      {
+        "away": "New Mexico",
+        "home": "New Mexico State"
+      },
+      {
+        "away": "Stonehill",
+        "home": "Ohio"
+      },
+      {
+        "away": "Boise State",
+        "home": "Western Michigan"
+      },
+      {
+        "away": "North Carolina Central",
+        "home": "East Carolina"
+      },
+      {
+        "away": "South Florida",
+        "home": "Bowling Green"
+      },
+      {
+        "away": "Long Island",
+        "home": "FIU"
+      },
+      {
+        "away": "James Madison",
+        "home": "Old Dominion"
+      },
+      {
+        "away": "Incarnate Word",
+        "home": "Texas State"
+      },
+      {
+        "away": "Delaware",
+        "home": "Virginia"
+      },
+      {
+        "away": "Louisiana",
+        "home": "Charlotte"
+      },
+      {
+        "away": "Central Michigan",
+        "home": "Miami"
+      },
+      {
+        "away": "Kennesaw State",
+        "home": "Arkansas State"
+      },
+      {
+        "away": "Middle Tennessee",
+        "home": "Jacksonville State"
+      },
+      {
+        "away": "Southern Miss",
+        "home": "Tulane"
+      },
+      {
+        "away": "Mercyhurst",
+        "home": "Western Kentucky"
+      },
+      {
+        "away": "App State",
+        "home": "NC State"
+      },
+      {
+        "away": "Houston Christian",
+        "home": "North Texas"
+      },
+      {
+        "away": "Troy",
+        "home": "Utah State"
+      },
+      {
+        "away": "Florida Atlantic",
+        "home": "UL Monroe"
+      },
+      {
+        "away": "UMass",
+        "home": "Sacramento State"
+      },
+      {
+        "away": "Missouri State",
+        "home": "SMU"
+      },
+      {
+        "away": "Oregon State",
+        "home": "UTEP"
+      },
+      {
+        "away": "Rice",
+        "home": "Fresno State"
+      },
+      {
+        "away": "Air Force",
+        "home": "Nevada"
+      },
+      {
+        "away": "Georgia Tech",
+        "home": "Stanford"
       }
     ],
     "5": [
@@ -710,6 +1419,162 @@
       {
         "away": "UCF",
         "home": "Houston"
+      },
+      {
+        "away": "Western Kentucky",
+        "home": "New Mexico State"
+      },
+      {
+        "away": "North Texas",
+        "home": "Tulsa"
+      },
+      {
+        "away": "Liberty",
+        "home": "Delaware"
+      },
+      {
+        "away": "Pittsburgh",
+        "home": "Virginia Tech"
+      },
+      {
+        "away": "Memphis",
+        "home": "Charlotte"
+      },
+      {
+        "away": "Navy",
+        "home": "Air Force"
+      },
+      {
+        "away": "Notre Dame",
+        "home": "North Carolina"
+      },
+      {
+        "away": "Boston College",
+        "home": "SMU"
+      },
+      {
+        "away": "Syracuse",
+        "home": "UConn"
+      },
+      {
+        "away": "Stanford",
+        "home": "Wake Forest"
+      },
+      {
+        "away": "Western Michigan",
+        "home": "Buffalo"
+      },
+      {
+        "away": "Toledo",
+        "home": "Ball State"
+      },
+      {
+        "away": "Akron",
+        "home": "Central Michigan"
+      },
+      {
+        "away": "Virginia",
+        "home": "Florida State"
+      },
+      {
+        "away": "Old Dominion",
+        "home": "Georgia State"
+      },
+      {
+        "away": "Ohio",
+        "home": "Kent State"
+      },
+      {
+        "away": "Bowling Green",
+        "home": "Miami (OH)"
+      },
+      {
+        "away": "Louisville",
+        "home": "NC State"
+      },
+      {
+        "away": "Wyoming",
+        "home": "North Dakota State"
+      },
+      {
+        "away": "Samford",
+        "home": "UAB"
+      },
+      {
+        "away": "Eastern Michigan",
+        "home": "UMass"
+      },
+      {
+        "away": "California",
+        "home": "UNLV"
+      },
+      {
+        "away": "Marshall",
+        "home": "James Madison"
+      },
+      {
+        "away": "UTEP",
+        "home": "New Mexico"
+      },
+      {
+        "away": "Oregon State",
+        "home": "Colorado State"
+      },
+      {
+        "away": "Texas Southern",
+        "home": "Florida Atlantic"
+      },
+      {
+        "away": "Georgia Southern",
+        "home": "Coastal Carolina"
+      },
+      {
+        "away": "UTSA",
+        "home": "Rice"
+      },
+      {
+        "away": "UL Monroe",
+        "home": "South Alabama"
+      },
+      {
+        "away": "Utah State",
+        "home": "Boise State"
+      },
+      {
+        "away": "Miami",
+        "home": "Clemson"
+      },
+      {
+        "away": "Army",
+        "home": "Louisiana Tech"
+      },
+      {
+        "away": "Temple",
+        "home": "South Florida"
+      },
+      {
+        "away": "McNeese",
+        "home": "LSU"
+      },
+      {
+        "away": "Arkansas State",
+        "home": "Louisiana"
+      },
+      {
+        "away": "Indiana",
+        "home": "Rutgers"
+      },
+      {
+        "away": "Fresno State",
+        "home": "Washington State"
+      },
+      {
+        "away": "Texas State",
+        "home": "San Diego State"
+      },
+      {
+        "away": "San Jose State",
+        "home": "Hawaii"
       }
     ],
     "6": [
@@ -785,6 +1650,166 @@
         "away": "Texas",
         "home": "Oklahoma",
         "neutral": true
+      },
+      {
+        "away": "Southern Miss",
+        "home": "Troy"
+      },
+      {
+        "away": "Jacksonville State",
+        "home": "Kennesaw State"
+      },
+      {
+        "away": "New Mexico State",
+        "home": "FIU"
+      },
+      {
+        "away": "Sam Houston",
+        "home": "Liberty"
+      },
+      {
+        "away": "Missouri State",
+        "home": "Western Kentucky"
+      },
+      {
+        "away": "South Alabama",
+        "home": "Arkansas State"
+      },
+      {
+        "away": "South Florida",
+        "home": "UTSA"
+      },
+      {
+        "away": "Florida State",
+        "home": "Louisville"
+      },
+      {
+        "away": "Wyoming",
+        "home": "San Jose State"
+      },
+      {
+        "away": "Washington State",
+        "home": "Utah State"
+      },
+      {
+        "away": "Tulane",
+        "home": "Army"
+      },
+      {
+        "away": "Sacramento State",
+        "home": "Bowling Green"
+      },
+      {
+        "away": "Wake Forest",
+        "home": "NC State"
+      },
+      {
+        "away": "North Carolina",
+        "home": "Pittsburgh"
+      },
+      {
+        "away": "Old Dominion",
+        "home": "App State"
+      },
+      {
+        "away": "Rice",
+        "home": "East Carolina"
+      },
+      {
+        "away": "Miami (OH)",
+        "home": "UMass"
+      },
+      {
+        "away": "Eastern Michigan",
+        "home": "Akron"
+      },
+      {
+        "away": "Virginia Tech",
+        "home": "California"
+      },
+      {
+        "away": "Duke",
+        "home": "Georgia Tech"
+      },
+      {
+        "away": "Tulsa",
+        "home": "Navy"
+      },
+      {
+        "away": "Charlotte",
+        "home": "North Texas"
+      },
+      {
+        "away": "Stanford",
+        "home": "Notre Dame"
+      },
+      {
+        "away": "Central Michigan",
+        "home": "Ohio"
+      },
+      {
+        "away": "UCLA",
+        "home": "Oregon"
+      },
+      {
+        "away": "Buffalo",
+        "home": "Toledo"
+      },
+      {
+        "away": "Kent State",
+        "home": "Western Michigan"
+      },
+      {
+        "away": "UConn",
+        "home": "Temple"
+      },
+      {
+        "away": "San Diego State",
+        "home": "Oregon State"
+      },
+      {
+        "away": "Coastal Carolina",
+        "home": "Marshall"
+      },
+      {
+        "away": "UAB",
+        "home": "Memphis"
+      },
+      {
+        "away": "North Dakota State",
+        "home": "UNLV"
+      },
+      {
+        "away": "Nevada",
+        "home": "UTEP"
+      },
+      {
+        "away": "Louisiana",
+        "home": "Louisiana Tech"
+      },
+      {
+        "away": "Air Force",
+        "home": "Northern Illinois"
+      },
+      {
+        "away": "USC",
+        "home": "Penn State"
+      },
+      {
+        "away": "Syracuse",
+        "home": "Virginia"
+      },
+      {
+        "away": "James Madison",
+        "home": "Georgia Southern"
+      },
+      {
+        "away": "Hawaii",
+        "home": "Arizona State"
+      },
+      {
+        "away": "Boise State",
+        "home": "Fresno State"
       }
     ],
     "7": [
@@ -859,6 +1884,182 @@
       {
         "away": "Cincinnati",
         "home": "West Virginia"
+      },
+      {
+        "away": "Delaware",
+        "home": "Middle Tennessee"
+      },
+      {
+        "away": "FIU",
+        "home": "Jacksonville State"
+      },
+      {
+        "away": "Kennesaw State",
+        "home": "Missouri State"
+      },
+      {
+        "away": "Western Kentucky",
+        "home": "Sam Houston"
+      },
+      {
+        "away": "Georgia Southern",
+        "home": "Old Dominion"
+      },
+      {
+        "away": "East Carolina",
+        "home": "UAB"
+      },
+      {
+        "away": "Colorado State",
+        "home": "Texas State"
+      },
+      {
+        "away": "Memphis",
+        "home": "Tulane"
+      },
+      {
+        "away": "App State",
+        "home": "Coastal Carolina"
+      },
+      {
+        "away": "Florida Atlantic",
+        "home": "Army"
+      },
+      {
+        "away": "Pittsburgh",
+        "home": "Boston College"
+      },
+      {
+        "away": "Ball State",
+        "home": "Bowling Green"
+      },
+      {
+        "away": "Charleston Southern",
+        "home": "Clemson"
+      },
+      {
+        "away": "Georgia State",
+        "home": "James Madison"
+      },
+      {
+        "away": "Virginia",
+        "home": "SMU"
+      },
+      {
+        "away": "UMass",
+        "home": "Buffalo"
+      },
+      {
+        "away": "Charlotte",
+        "home": "Temple"
+      },
+      {
+        "away": "Western Michigan",
+        "home": "Central Michigan"
+      },
+      {
+        "away": "UNLV",
+        "home": "Air Force"
+      },
+      {
+        "away": "North Carolina",
+        "home": "Duke"
+      },
+      {
+        "away": "Toledo",
+        "home": "Eastern Michigan"
+      },
+      {
+        "away": "Akron",
+        "home": "Miami (OH)"
+      },
+      {
+        "away": "Georgia Tech",
+        "home": "Virginia Tech"
+      },
+      {
+        "away": "Northern Illinois",
+        "home": "Wyoming"
+      },
+      {
+        "away": "Tulsa",
+        "home": "Rice"
+      },
+      {
+        "away": "Troy",
+        "home": "Louisiana"
+      },
+      {
+        "away": "Washington State",
+        "home": "Oregon State"
+      },
+      {
+        "away": "Florida State",
+        "home": "Miami"
+      },
+      {
+        "away": "Nevada",
+        "home": "North Dakota State"
+      },
+      {
+        "away": "Kent State",
+        "home": "South Florida"
+      },
+      {
+        "away": "Arkansas State",
+        "home": "Southern Miss"
+      },
+      {
+        "away": "Notre Dame",
+        "home": "BYU"
+      },
+      {
+        "away": "Elon",
+        "home": "Stanford"
+      },
+      {
+        "away": "Louisville",
+        "home": "Syracuse"
+      },
+      {
+        "away": "Wisconsin",
+        "home": "UCLA"
+      },
+      {
+        "away": "Louisiana Tech",
+        "home": "UL Monroe"
+      },
+      {
+        "away": "Navy",
+        "home": "UTSA"
+      },
+      {
+        "away": "San Jose State",
+        "home": "UTEP"
+      },
+      {
+        "away": "Ohio",
+        "home": "Sacramento State"
+      },
+      {
+        "away": "Utah",
+        "home": "Colorado"
+      },
+      {
+        "away": "Wake Forest",
+        "home": "California"
+      },
+      {
+        "away": "New Mexico",
+        "home": "Hawaii"
+      },
+      {
+        "away": "Fresno State",
+        "home": "San Diego State"
+      },
+      {
+        "away": "Nebraska",
+        "home": "Oregon"
       }
     ],
     "8": [
@@ -941,6 +2142,150 @@
       {
         "away": "Kansas State",
         "home": "Arizona State"
+      },
+      {
+        "away": "Missouri State",
+        "home": "Delaware"
+      },
+      {
+        "away": "Middle Tennessee",
+        "home": "FIU"
+      },
+      {
+        "away": "South Alabama",
+        "home": "Marshall"
+      },
+      {
+        "away": "New Mexico State",
+        "home": "Sam Houston"
+      },
+      {
+        "away": "James Madison",
+        "home": "App State"
+      },
+      {
+        "away": "Liberty",
+        "home": "Kennesaw State"
+      },
+      {
+        "away": "East Carolina",
+        "home": "Memphis"
+      },
+      {
+        "away": "UMass",
+        "home": "UConn"
+      },
+      {
+        "away": "Duke",
+        "home": "Virginia"
+      },
+      {
+        "away": "Army",
+        "home": "Tulsa"
+      },
+      {
+        "away": "Air Force",
+        "home": "Wyoming"
+      },
+      {
+        "away": "NC State",
+        "home": "Stanford"
+      },
+      {
+        "away": "Rice",
+        "home": "Florida Atlantic"
+      },
+      {
+        "away": "Pittsburgh",
+        "home": "Miami"
+      },
+      {
+        "away": "California",
+        "home": "SMU"
+      },
+      {
+        "away": "Western Michigan",
+        "home": "Toledo"
+      },
+      {
+        "away": "Miami (OH)",
+        "home": "Central Michigan"
+      },
+      {
+        "away": "Akron",
+        "home": "Kent State"
+      },
+      {
+        "away": "Sacramento State",
+        "home": "Ball State"
+      },
+      {
+        "away": "Bowling Green",
+        "home": "Buffalo"
+      },
+      {
+        "away": "Boston College",
+        "home": "Georgia Tech"
+      },
+      {
+        "away": "North Texas",
+        "home": "Navy"
+      },
+      {
+        "away": "Hawaii",
+        "home": "Northern Illinois"
+      },
+      {
+        "away": "Eastern Michigan",
+        "home": "Ohio"
+      },
+      {
+        "away": "UL Monroe",
+        "home": "Troy"
+      },
+      {
+        "away": "Old Dominion",
+        "home": "Louisiana Tech"
+      },
+      {
+        "away": "San Jose State",
+        "home": "Nevada"
+      },
+      {
+        "away": "Louisiana",
+        "home": "Southern Miss"
+      },
+      {
+        "away": "Boise State",
+        "home": "Washington State"
+      },
+      {
+        "away": "San Diego State",
+        "home": "Colorado State"
+      },
+      {
+        "away": "Georgia State",
+        "home": "Arkansas State"
+      },
+      {
+        "away": "Virginia Tech",
+        "home": "Clemson"
+      },
+      {
+        "away": "Syracuse",
+        "home": "North Carolina"
+      },
+      {
+        "away": "Utah State",
+        "home": "Texas State"
+      },
+      {
+        "away": "UTSA",
+        "home": "Tulane"
+      },
+      {
+        "away": "North Dakota State",
+        "home": "New Mexico"
       }
     ],
     "9": [
@@ -1028,6 +2373,147 @@
         "away": "Georgia",
         "home": "Florida",
         "neutral": true
+      },
+      {
+        "away": "Delaware",
+        "home": "Western Kentucky"
+      },
+      {
+        "away": "Sam Houston",
+        "home": "Missouri State"
+      },
+      {
+        "away": "Kennesaw State",
+        "home": "Middle Tennessee"
+      },
+      {
+        "away": "Jacksonville State",
+        "home": "New Mexico State"
+      },
+      {
+        "away": "Troy",
+        "home": "James Madison"
+      },
+      {
+        "away": "Florida Atlantic",
+        "home": "North Texas"
+      },
+      {
+        "away": "Tulane",
+        "home": "Charlotte"
+      },
+      {
+        "away": "Kent State",
+        "home": "Sacramento State"
+      },
+      {
+        "away": "Boston College",
+        "home": "Duke"
+      },
+      {
+        "away": "Notre Dame",
+        "home": "Navy",
+        "neutral": true
+      },
+      {
+        "away": "California",
+        "home": "NC State"
+      },
+      {
+        "away": "UAB",
+        "home": "South Florida"
+      },
+      {
+        "away": "SMU",
+        "home": "Syracuse"
+      },
+      {
+        "away": "Bowling Green",
+        "home": "Western Michigan"
+      },
+      {
+        "away": "Marshall",
+        "home": "Old Dominion"
+      },
+      {
+        "away": "Coastal Carolina",
+        "home": "Georgia State"
+      },
+      {
+        "away": "UConn",
+        "home": "Air Force"
+      },
+      {
+        "away": "Temple",
+        "home": "East Carolina"
+      },
+      {
+        "away": "Louisiana Tech",
+        "home": "South Alabama"
+      },
+      {
+        "away": "Stanford",
+        "home": "Louisville"
+      },
+      {
+        "away": "FIU",
+        "home": "Liberty"
+      },
+      {
+        "away": "UTEP",
+        "home": "North Dakota State"
+      },
+      {
+        "away": "Southern Miss",
+        "home": "UL Monroe"
+      },
+      {
+        "away": "Colorado State",
+        "home": "Utah State"
+      },
+      {
+        "away": "Virginia",
+        "home": "Wake Forest"
+      },
+      {
+        "away": "New Mexico",
+        "home": "San Jose State"
+      },
+      {
+        "away": "App State",
+        "home": "Georgia Southern"
+      },
+      {
+        "away": "Clemson",
+        "home": "Florida State"
+      },
+      {
+        "away": "Washington State",
+        "home": "San Diego State"
+      },
+      {
+        "away": "Miami",
+        "home": "North Carolina"
+      },
+      {
+        "away": "Georgia Tech",
+        "home": "Pittsburgh"
+      },
+      {
+        "away": "Army",
+        "home": "Memphis"
+      },
+      {
+        "away": "Texas State",
+        "home": "Boise State"
+      },
+      {
+        "away": "Northern Illinois",
+        "home": "UNLV"
+      },
+      {
+        "away": "Oregon State",
+        "home": "Fresno State"
       }
     ],
     "10": [
@@ -1126,6 +2612,163 @@
       {
         "away": "Penn State",
         "home": "Washington"
+      },
+      {
+        "away": "Ohio",
+        "home": "Akron"
+      },
+      {
+        "away": "Buffalo",
+        "home": "Miami (OH)"
+      },
+      {
+        "away": "Toledo",
+        "home": "Sacramento State"
+      },
+      {
+        "away": "Ball State",
+        "home": "UMass"
+      },
+      {
+        "away": "Central Michigan",
+        "home": "Eastern Michigan",
+        "neutral": true
+      },
+      {
+        "away": "UTSA",
+        "home": "Florida Atlantic"
+      },
+      {
+        "away": "James Madison",
+        "home": "Southern Miss"
+      },
+      {
+        "away": "Virginia Tech",
+        "home": "SMU"
+      },
+      {
+        "away": "South Florida",
+        "home": "East Carolina"
+      },
+      {
+        "away": "New Mexico",
+        "home": "Nevada"
+      },
+      {
+        "away": "Florida State",
+        "home": "Boston College"
+      },
+      {
+        "away": "Clemson",
+        "home": "Syracuse"
+      },
+      {
+        "away": "Tulsa",
+        "home": "Tulane"
+      },
+      {
+        "away": "North Carolina",
+        "home": "UConn"
+      },
+      {
+        "away": "Duke",
+        "home": "NC State"
+      },
+      {
+        "away": "Old Dominion",
+        "home": "Coastal Carolina"
+      },
+      {
+        "away": "Georgia State",
+        "home": "App State"
+      },
+      {
+        "away": "UL Monroe",
+        "home": "Arkansas State"
+      },
+      {
+        "away": "Delaware",
+        "home": "Kennesaw State"
+      },
+      {
+        "away": "Marshall",
+        "home": "Georgia Southern"
+      },
+      {
+        "away": "Western Kentucky",
+        "home": "Middle Tennessee"
+      },
+      {
+        "away": "Temple",
+        "home": "Navy"
+      },
+      {
+        "away": "Charlotte",
+        "home": "UAB"
+      },
+      {
+        "away": "Merrimack",
+        "home": "Wake Forest"
+      },
+      {
+        "away": "Missouri State",
+        "home": "FIU"
+      },
+      {
+        "away": "Rice",
+        "home": "North Texas"
+      },
+      {
+        "away": "Northern Illinois",
+        "home": "San Jose State"
+      },
+      {
+        "away": "Louisiana Tech",
+        "home": "Troy"
+      },
+      {
+        "away": "South Alabama",
+        "home": "Louisiana"
+      },
+      {
+        "away": "Boise State",
+        "home": "Colorado State"
+      },
+      {
+        "away": "Sam Houston",
+        "home": "Jacksonville State"
+      },
+      {
+        "away": "Air Force",
+        "home": "Army"
+      },
+      {
+        "away": "Louisville",
+        "home": "Georgia Tech"
+      },
+      {
+        "away": "Miami",
+        "home": "Notre Dame"
+      },
+      {
+        "away": "Liberty",
+        "home": "New Mexico State"
+      },
+      {
+        "away": "Fresno State",
+        "home": "Utah State"
+      },
+      {
+        "away": "Hawaii",
+        "home": "UTEP"
+      },
+      {
+        "away": "Texas State",
+        "home": "Oregon State"
+      },
+      {
+        "away": "Wyoming",
+        "home": "UNLV"
       }
     ],
     "11": [
@@ -1228,6 +2871,174 @@
       {
         "away": "Utah",
         "home": "Arizona"
+      },
+      {
+        "away": "Western Michigan",
+        "home": "Akron"
+      },
+      {
+        "away": "Kent State",
+        "home": "Bowling Green"
+      },
+      {
+        "away": "Ohio",
+        "home": "Miami (OH)"
+      },
+      {
+        "away": "Buffalo",
+        "home": "Ball State"
+      },
+      {
+        "away": "Sacramento State",
+        "home": "Central Michigan"
+      },
+      {
+        "away": "UMass",
+        "home": "Toledo"
+      },
+      {
+        "away": "Memphis",
+        "home": "South Florida"
+      },
+      {
+        "away": "Louisiana",
+        "home": "UL Monroe"
+      },
+      {
+        "away": "Florida State",
+        "home": "Pittsburgh"
+      },
+      {
+        "away": "Duke",
+        "home": "Miami"
+      },
+      {
+        "away": "Syracuse",
+        "home": "NC State"
+      },
+      {
+        "away": "Wake Forest",
+        "home": "SMU"
+      },
+      {
+        "away": "James Madison",
+        "home": "UConn"
+      },
+      {
+        "away": "Georgia Tech",
+        "home": "Clemson"
+      },
+      {
+        "away": "East Carolina",
+        "home": "Charlotte"
+      },
+      {
+        "away": "Arkansas State",
+        "home": "Coastal Carolina"
+      },
+      {
+        "away": "UAB",
+        "home": "Temple"
+      },
+      {
+        "away": "Kennesaw State",
+        "home": "Sam Houston"
+      },
+      {
+        "away": "FIU",
+        "home": "Delaware"
+      },
+      {
+        "away": "New Mexico State",
+        "home": "Missouri State"
+      },
+      {
+        "away": "Georgia Southern",
+        "home": "Georgia State"
+      },
+      {
+        "away": "Middle Tennessee",
+        "home": "Liberty"
+      },
+      {
+        "away": "Nevada",
+        "home": "Northern Illinois"
+      },
+      {
+        "away": "Boston College",
+        "home": "Notre Dame"
+      },
+      {
+        "away": "California",
+        "home": "Virginia"
+      },
+      {
+        "away": "Jacksonville State",
+        "home": "Western Kentucky"
+      },
+      {
+        "away": "Fresno State",
+        "home": "Texas State"
+      },
+      {
+        "away": "Tulane",
+        "home": "Rice"
+      },
+      {
+        "away": "Southern Miss",
+        "home": "Louisiana Tech"
+      },
+      {
+        "away": "Oregon State",
+        "home": "Boise State"
+      },
+      {
+        "away": "App State",
+        "home": "Marshall"
+      },
+      {
+        "away": "San Jose State",
+        "home": "Air Force"
+      },
+      {
+        "away": "Louisville",
+        "home": "North Carolina"
+      },
+      {
+        "away": "Troy",
+        "home": "South Alabama"
+      },
+      {
+        "away": "Florida Atlantic",
+        "home": "Tulsa"
+      },
+      {
+        "away": "UNLV",
+        "home": "New Mexico"
+      },
+      {
+        "away": "Stanford",
+        "home": "Virginia Tech"
+      },
+      {
+        "away": "North Texas",
+        "home": "UTSA"
+      },
+      {
+        "away": "Utah State",
+        "home": "San Diego State"
+      },
+      {
+        "away": "Wyoming",
+        "home": "UTEP"
+      },
+      {
+        "away": "Colorado State",
+        "home": "Washington State"
+      },
+      {
+        "away": "North Dakota State",
+        "home": "Hawaii"
       }
     ],
     "12": [
@@ -1338,6 +3149,178 @@
       {
         "away": "Utah",
         "home": "TCU"
+      },
+      {
+        "away": "Eastern Michigan",
+        "home": "Western Michigan"
+      },
+      {
+        "away": "Miami (OH)",
+        "home": "Kent State"
+      },
+      {
+        "away": "Ball State",
+        "home": "Ohio"
+      },
+      {
+        "away": "Akron",
+        "home": "UMass"
+      },
+      {
+        "away": "Central Michigan",
+        "home": "Buffalo"
+      },
+      {
+        "away": "Rice",
+        "home": "Temple"
+      },
+      {
+        "away": "Clemson",
+        "home": "Duke"
+      },
+      {
+        "away": "Bowling Green",
+        "home": "Toledo"
+      },
+      {
+        "away": "UTEP",
+        "home": "Air Force"
+      },
+      {
+        "away": "New Mexico",
+        "home": "Wyoming"
+      },
+      {
+        "away": "East Carolina",
+        "home": "Army"
+      },
+      {
+        "away": "Syracuse",
+        "home": "Boston College"
+      },
+      {
+        "away": "Wake Forest",
+        "home": "Georgia Tech"
+      },
+      {
+        "away": "Memphis",
+        "home": "Navy"
+      },
+      {
+        "away": "North Texas",
+        "home": "Tulane"
+      },
+      {
+        "away": "North Carolina",
+        "home": "Virginia"
+      },
+      {
+        "away": "Western Kentucky",
+        "home": "Liberty"
+      },
+      {
+        "away": "Missouri State",
+        "home": "Jacksonville State"
+      },
+      {
+        "away": "Middle Tennessee",
+        "home": "Sam Houston"
+      },
+      {
+        "away": "Charlotte",
+        "home": "Tulsa"
+      },
+      {
+        "away": "UL Monroe",
+        "home": "App State"
+      },
+      {
+        "away": "South Florida",
+        "home": "Florida Atlantic"
+      },
+      {
+        "away": "FIU",
+        "home": "Kennesaw State"
+      },
+      {
+        "away": "Coastal Carolina",
+        "home": "Louisiana"
+      },
+      {
+        "away": "Delaware",
+        "home": "New Mexico State"
+      },
+      {
+        "away": "NC State",
+        "home": "Florida State"
+      },
+      {
+        "away": "Old Dominion",
+        "home": "UConn"
+      },
+      {
+        "away": "Georgia State",
+        "home": "Marshall"
+      },
+      {
+        "away": "Northern Illinois",
+        "home": "North Dakota State"
+      },
+      {
+        "away": "South Alabama",
+        "home": "Southern Miss"
+      },
+      {
+        "away": "Georgia Southern",
+        "home": "Troy"
+      },
+      {
+        "away": "Washington State",
+        "home": "Texas State"
+      },
+      {
+        "away": "Arkansas State",
+        "home": "Louisiana Tech"
+      },
+      {
+        "away": "Virginia Tech",
+        "home": "Miami"
+      },
+      {
+        "away": "UNLV",
+        "home": "San Jose State"
+      },
+      {
+        "away": "Stanford",
+        "home": "California"
+      },
+      {
+        "away": "Colorado State",
+        "home": "Fresno State"
+      },
+      {
+        "away": "Pittsburgh",
+        "home": "Louisville"
+      },
+      {
+        "away": "SMU",
+        "home": "Notre Dame"
+      },
+      {
+        "away": "UTSA",
+        "home": "UAB"
+      },
+      {
+        "away": "San Diego State",
+        "home": "Boise State"
+      },
+      {
+        "away": "Hawaii",
+        "home": "Nevada"
+      },
+      {
+        "away": "Utah State",
+        "home": "Oregon State"
       }
     ],
     "13": [
@@ -1448,6 +3431,174 @@
       {
         "away": "Kansas State",
         "home": "Iowa State"
+      },
+      {
+        "away": "Kent State",
+        "home": "Eastern Michigan"
+      },
+      {
+        "away": "Miami (OH)",
+        "home": "Western Michigan"
+      },
+      {
+        "away": "Buffalo",
+        "home": "Akron"
+      },
+      {
+        "away": "Toledo",
+        "home": "Ohio"
+      },
+      {
+        "away": "Tulsa",
+        "home": "UTSA"
+      },
+      {
+        "away": "App State",
+        "home": "South Alabama"
+      },
+      {
+        "away": "Temple",
+        "home": "Memphis"
+      },
+      {
+        "away": "North Dakota State",
+        "home": "San Jose State"
+      },
+      {
+        "away": "Air Force",
+        "home": "New Mexico"
+      },
+      {
+        "away": "Central Michigan",
+        "home": "Ball State"
+      },
+      {
+        "away": "Navy",
+        "home": "Charlotte"
+      },
+      {
+        "away": "Louisiana Tech",
+        "home": "Georgia Southern"
+      },
+      {
+        "away": "Boston College",
+        "home": "Miami"
+      },
+      {
+        "away": "NC State",
+        "home": "North Carolina"
+      },
+      {
+        "away": "Notre Dame",
+        "home": "Syracuse"
+      },
+      {
+        "away": "UConn",
+        "home": "Wyoming"
+      },
+      {
+        "away": "Florida Atlantic",
+        "home": "East Carolina"
+      },
+      {
+        "away": "Southern Miss",
+        "home": "Old Dominion"
+      },
+      {
+        "away": "Marshall",
+        "home": "UL Monroe"
+      },
+      {
+        "away": "Kennesaw State",
+        "home": "Western Kentucky"
+      },
+      {
+        "away": "Sam Houston",
+        "home": "FIU"
+      },
+      {
+        "away": "Louisiana",
+        "home": "Georgia State"
+      },
+      {
+        "away": "Coastal Carolina",
+        "home": "James Madison"
+      },
+      {
+        "away": "New Mexico State",
+        "home": "Middle Tennessee"
+      },
+      {
+        "away": "Liberty",
+        "home": "Missouri State"
+      },
+      {
+        "away": "Army",
+        "home": "Rice"
+      },
+      {
+        "away": "Troy",
+        "home": "Arkansas State"
+      },
+      {
+        "away": "Virginia",
+        "home": "Virginia Tech"
+      },
+      {
+        "away": "UMass",
+        "home": "Bowling Green"
+      },
+      {
+        "away": "Jacksonville State",
+        "home": "Delaware"
+      },
+      {
+        "away": "UTEP",
+        "home": "Northern Illinois"
+      },
+      {
+        "away": "Tulane",
+        "home": "South Florida"
+      },
+      {
+        "away": "SMU",
+        "home": "Stanford"
+      },
+      {
+        "away": "Duke",
+        "home": "Wake Forest"
+      },
+      {
+        "away": "UAB",
+        "home": "North Texas"
+      },
+      {
+        "away": "Boise State",
+        "home": "Colorado State"
+      },
+      {
+        "away": "San Diego State",
+        "home": "Washington State"
+      },
+      {
+        "away": "Pittsburgh",
+        "home": "California"
+      },
+      {
+        "away": "Nevada",
+        "home": "UNLV"
+      },
+      {
+        "away": "Texas State",
+        "home": "Utah State"
+      },
+      {
+        "away": "Oregon State",
+        "home": "Fresno State"
+      },
+      {
+        "away": "Sacramento State",
+        "home": "Hawaii"
       }
     ]
   }

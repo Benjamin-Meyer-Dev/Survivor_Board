@@ -692,11 +692,19 @@ function pointsOf(node) {
 /**
  * Where a line of this kind stood at `x`, out of `paths`. A coach's branch
  * that was not there before comes out of your route, and yours out of the
- * coach's, which is where each of them parts from; the played line and a buy
- * back only ever come from their own.
+ * coach's, which is where each of them parts from. The coach's graded weeks
+ * after a loss come out of the dashes they were until their results came in.
+ * The played line and a buy back only ever come from their own.
  */
 function sampleLines(paths, kind, x) {
-  const kinds = kind === "coach" ? ["coach", "you"] : kind === "you" ? ["you", "coach"] : [kind];
+  const kinds =
+    kind === "coach"
+      ? ["coach", "you"]
+      : kind === "you"
+        ? ["you", "coach"]
+        : kind === "tracked"
+          ? ["tracked", "coach"]
+          : [kind];
   for (const wanted of kinds) {
     for (const path of paths) {
       if (path.kind !== wanted) continue;
@@ -1235,6 +1243,11 @@ function estimateFor(state, board) {
  * dashes for a pending pick leave and rejoin. No mark on the chart stands on
  * nothing.
  *
+ * A run that is over has the coach playing on after the loss (core/ghost.js).
+ * Its weeks are dashed while they are still to be played, and each one turns
+ * solid once its result is in: a line in the coach's chalk out of the loss,
+ * with a mark per week in green or red for how the call went.
+ *
  * Drawn as an SVG stretched to the box for the lines, with the marks and
  * every word placed over it by percentage, so the marks stay round and the
  * type stays type whatever shape the band is.
@@ -1316,11 +1329,37 @@ function route(state, board) {
   // around it (week.rehearsalPath): the route a lock would put the board on.
   const rehearsed = weeks.some((week) => Array.isArray(week.rehearsalPath));
 
+  // A run that is over keeps the coach playing on (core/ghost.js), and its
+  // calls get graded as their games are played. Those weeks happened, so they
+  // are drawn as a line of results rather than as the dashes of a plan: solid,
+  // and in the coach's chalk rather than your run's green, because the run
+  // was not yours. Each mark is green or red for how the call went, the way
+  // the field marks it. Only the weeks graded so far, in a row from the loss.
+  // A week still waiting on its result ends the solid line, and the dashes
+  // carry on from there.
+  const tracked = {
+    stops: weeks.map((week) => ({ week: week.week, options: [], prob: null })),
+  };
+  if (board.eliminated) {
+    for (const [index, week] of weeks.entries()) {
+      if (week.week <= historyTo || coachStops[index].prob === null) continue;
+      if (!week.ghost?.result) break;
+      tracked.stops[index] = { ...coachStops[index], result: week.ghost.result };
+    }
+  }
+  const anyTracked = tracked.stops.some((stop) => stop.prob !== null);
+
   // The solid line, always: the route the board is on, which is the committed
   // plan - the locks and the coach's calls around them. A pick that is only
   // pending does not move it; locking the pick does, and then the new plan is
-  // this line and there is nothing left to pencil in.
-  const you = { stops: coachStops, season: board.pathProbability };
+  // this line and there is nothing left to pencil in. The weeks the coach's
+  // run has already been graded on are on the tracked line instead.
+  const you = {
+    stops: coachStops.map((stop, index) =>
+      tracked.stops[index].prob === null ? stop : { ...stop, options: [], prob: null },
+    ),
+    season: board.pathProbability,
+  };
 
   // The pencilled route: the plan a pending pick would lock the board into.
   // The rehearsal where there is one, and where it has not landed yet, the
@@ -1396,7 +1435,7 @@ function route(state, board) {
   // the board keeps for a suggestion, and the same for its marks and the
   // figure over the band.
   const ahead = board.eliminated ? "coach" : "you";
-  const probs = [...series, ...(anyPlayed ? [played] : [])]
+  const probs = [...series, ...(anyPlayed ? [played] : []), ...(anyTracked ? [tracked] : [])]
     .flatMap((entry) => entry.stops.map((stop) => stop.prob))
     .concat(lone ? [lone.prob] : [])
     .filter(Number.isFinite);
@@ -1638,9 +1677,19 @@ function route(state, board) {
       : null;
   const endedAt = played.stops.findLastIndex((stop) => stop.prob !== null);
   const deadHead =
-    board.eliminated && endedAt >= 0 && firstLive > endedAt
+    board.eliminated && endedAt >= 0
       ? `${xAt(endedAt).toFixed(2)},${yAt(played.stops[endedAt].prob).toFixed(2)}`
       : null;
+  // The coach's graded weeks come out of the loss, and its dashes pick up
+  // from the last of them. With none graded yet, the dashes come out of the
+  // loss themselves.
+  const gradedTo = tracked.stops.findLastIndex((stop) => stop.prob !== null);
+  const aheadHead =
+    gradedTo >= 0
+      ? `${xAt(gradedTo).toFixed(2)},${yAt(tracked.stops[gradedTo].prob).toFixed(2)}`
+      : firstLive > endedAt
+        ? deadHead
+        : null;
 
   // The coach's call for a locked week, as a one-week branch: out of the week
   // before and into the week after, off whichever line stands there - the
@@ -1728,14 +1777,17 @@ function route(state, board) {
   // and the week it ended, and past the ending the weeks the coach would have
   // called, priced but never spent.
   const ended = played.stops.filter((stop) => stop.prob !== null).at(-1);
+  const graded = tracked.stops[at];
   const hereProb = played.stops[at].prob ?? you.stops[at].prob;
   const summary = board.eliminated
     ? [
         played.stops[at].prob !== null
           ? `the weeks played: ${figureOf(played.stops[at].prob)} in week ${viewed.week}`
-          : hereProb !== null
-            ? `what the coach would have called: ${figureOf(hereProb)} in week ${viewed.week}`
-            : `the weeks played`,
+          : graded.prob !== null
+            ? `the coach's call after the loss: ${figureOf(graded.prob)} in week ${viewed.week}, and it ${graded.result === "W" ? "came through" : "went down"}`
+            : hereProb !== null
+              ? `what the coach would have called: ${figureOf(hereProb)} in week ${viewed.week}`
+              : `the weeks played`,
         ended ? `the run ended in week ${ended.week}` : "",
       ]
         .filter(Boolean)
@@ -1772,9 +1824,9 @@ function route(state, board) {
       <span class="route__band" data-key="band" style="left:calc(var(--route-at, 0) * 100% / ${n});width:${pct(100 / n)}"></span>
       ${grid}${missMarks}
       <svg class="route__lines" data-key="lines" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
-        ${anyPlayed ? lineOf(played, "played", { tail: liveTail }) + boughtOf(played, liveTail) : ""}${alternative ? branchOf(alternative, "coach", apart, [you.stops, anyPlayed ? played.stops : null]) : ""}${loneLine}${lineOf(you, ahead, { head: deadHead })}
+        ${anyPlayed ? lineOf(played, "played", { tail: liveTail }) + boughtOf(played, liveTail) : ""}${anyTracked ? lineOf(tracked, "tracked", { head: deadHead }) : ""}${alternative ? branchOf(alternative, "coach", apart, [you.stops, anyPlayed ? played.stops : null]) : ""}${loneLine}${lineOf(you, ahead, { head: aheadHead })}
       </svg>
-      ${anyPlayed ? dotsOf(played, "played") : ""}${alternative ? dotsOf(alternative, "coach", { only: apart, reach: reachOf(alternative) }) : ""}${dotsOf(you, ahead, { reach: reachOf(you) })}${loneMark}
+      ${anyPlayed ? dotsOf(played, "played") : ""}${anyTracked ? dotsOf(tracked, "tracked") : ""}${alternative ? dotsOf(alternative, "coach", { only: apart, reach: reachOf(alternative) }) : ""}${dotsOf(you, ahead, { reach: reachOf(you) })}${loneMark}
       <span class="route__callout" data-key="callout" hidden></span>
     </div>
     <div class="route__axis" data-key="axis" aria-hidden="true">${axis}</div>
@@ -1986,7 +2038,7 @@ function reveal(plot, clientX, { toggle = false } = {}) {
     const teams = legs.map(([team, prob, result]) => {
       const lost = result === "L" ? (mark.bought ? "bought" : "lost") : "";
       return row(legs.length > 1 ? "leg" : "team", team, prob, {
-        swatch: mark.kind !== "played" ? mark.kind : lost || "played",
+        swatch: mark.kind === "played" || mark.kind === "tracked" ? lost || mark.kind : mark.kind,
         result: result === "W" ? "won" : lost,
         game: gameOf(result),
       });

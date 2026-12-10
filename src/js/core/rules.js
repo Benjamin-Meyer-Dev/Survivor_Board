@@ -105,8 +105,8 @@ export function picksFor(rules, week) {
  *   `doubleWeeks` is null when every week takes `picksPerWeek` (see picksFor).
  *   `freshPlayoffs` is whether a team spent in the regular season can be picked
  *   again in the playoffs. `conferences` is which of the plan's conferences
- *   the regular season picks from, in the plan's order; null for a plan that
- *   names none.
+ *   (`conferenceChoices`, else its `conferences`) the regular season picks
+ *   from, in the plan's order; null for a plan that names none.
  */
 export function mergeRules(planRules = {}, overrides = null, weekNumbers = []) {
   const saved = pick(overrides);
@@ -206,15 +206,21 @@ export function mergeRules(planRules = {}, overrides = null, weekNumbers = []) {
         ? savedDoubles
         : (doublesOf(planRules.doubleWeeks) ?? null);
 
-  // The conferences the regular season picks from: any of the plan's own, in
+  // The conferences the regular season picks from: any the plan offers
+  // (`conferenceChoices`, or its own list where it offers no wider one), in
   // the plan's order, and never none - a pool with nobody to pick has no
-  // board. A list that names nothing the plan knows falls back to all of them.
-  const universe = Array.isArray(planRules.conferences)
-    ? [...new Set(planRules.conferences.filter((name) => typeof name === "string"))]
-    : [];
+  // board. Said nothing, or named nothing the plan knows, it plays the plan's
+  // own list: the college plan offers every FBS conference and plays three.
+  const names = (list) =>
+    Array.isArray(list) ? [...new Set(list.filter((name) => typeof name === "string"))] : [];
+  const offered = names(planRules.conferenceChoices);
+  const universe = offered.length ? offered : names(planRules.conferences);
+  const planned = new Set(names(planRules.conferences));
+  const standard = universe.filter((name) => planned.has(name));
+  const fallback = standard.length ? standard : universe;
   const wanted = Array.isArray(saved.conferences) ? new Set(saved.conferences) : null;
-  const chosen = wanted ? universe.filter((name) => wanted.has(name)) : universe;
-  const conferences = universe.length ? (chosen.length ? chosen : universe) : null;
+  const chosen = wanted ? universe.filter((name) => wanted.has(name)) : fallback;
+  const conferences = universe.length ? (chosen.length ? chosen : fallback) : null;
 
   return {
     objective:

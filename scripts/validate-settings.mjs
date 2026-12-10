@@ -127,6 +127,33 @@ assert.deepEqual(mergeRules(collegeRules, { conferences: "SEC" }, weeks18).confe
   "Big 12",
 ]);
 
+// A plan that offers more conferences than it plays (the college plan offers
+// every FBS one): any it offers can be chosen, in the order it offers them,
+// and a pool that has said nothing - or nothing it knows - plays its own.
+const offeringRules = {
+  ...collegeRules,
+  conferenceChoices: ["SEC", "Big Ten", "Big 12", "ACC", "Pac-12"],
+};
+assert.deepEqual(mergeRules(offeringRules, null, weeks18).conferences, [
+  "SEC",
+  "Big Ten",
+  "Big 12",
+]);
+assert.deepEqual(
+  mergeRules(offeringRules, { conferences: ["Pac-12", "SEC"] }, weeks18).conferences,
+  ["SEC", "Pac-12"],
+);
+assert.deepEqual(
+  mergeRules(offeringRules, { conferences: ["MAC"] }, weeks18).conferences,
+  ["SEC", "Big Ten", "Big 12"],
+  "a list of nothing the plan offers is the plan's own",
+);
+assert.deepEqual(mergeRules(offeringRules, { conferences: [] }, weeks18).conferences, [
+  "SEC",
+  "Big Ten",
+  "Big 12",
+]);
+
 // An override wins, key by key, and says nothing about the keys it omits.
 assert.equal(mergeRules(nflRules, { objective: "lose" }, weeks18).objective, "lose");
 assert.equal(mergeRules(nflRules, { objective: "lose" }, weeks18).picksPerWeek, 1);
@@ -567,8 +594,35 @@ assert.notEqual(
 // A college pool narrowed to one conference picks from it alone in the
 // regular season, and the bench and the count of teams follow.
 const cfbPlain = boardFor(cfb, nothing());
-assert.deepEqual(cfbPlain.conferenceChoices, ["SEC", "Big Ten", "Big 12"]);
+assert.deepEqual(
+  cfbPlain.conferenceChoices,
+  cfb.plan.rules.conferenceChoices,
+  "college offers every conference its plan lists",
+);
+assert.deepEqual(
+  [...cfbPlain.conferenceChoices].sort(),
+  Object.keys(cfb.teams.conferences).sort(),
+  "which is every conference teams.json groups its teams by",
+);
+assert.deepEqual(cfbPlain.rules.conferences, ["SEC", "Big Ten", "Big 12"], "and plays three");
+assert.ok(
+  cfbPlain.roster.every((entry) => ["SEC", "Big Ten", "Big 12"].includes(entry.conference)),
+  "the bench holds only the three a pool plays by default",
+);
 assert.equal(nfl.plan && plain.conferenceChoices, null, "the NFL offers no such choice");
+
+// One of the conferences a pool has to tick to play: its teams, and only its,
+// are what the regular season offers, and every week has some.
+const accOnly = boardFor(cfb, withRules({ conferences: ["ACC"] }));
+assert.deepEqual(accOnly.rules.conferences, ["ACC"]);
+assert.equal(accOnly.totalTeams, Object.keys(cfb.teams.conferences.ACC).length);
+for (const week of accOnly.weeks.filter((week) => !week.round)) {
+  assert.ok(week.options.length > 0, `week ${week.week} has ACC teams to pick`);
+  assert.ok(
+    week.options.every((option) => option.conference === "ACC"),
+    `week ${week.week} offers ACC teams only`,
+  );
+}
 const secOnly = boardFor(cfb, withRules({ conferences: ["SEC"] }));
 assert.deepEqual(secOnly.rules.conferences, ["SEC"]);
 assert.equal(secOnly.totalTeams, Object.keys(cfb.teams.conferences.SEC).length);

@@ -96,7 +96,16 @@
    coach's ghost run for a pool that is out (core/ghost.js, a module every
    board imports). v54: the New league sheet split into fields and a foot
    (ui/home.js markup with new rules in components.css), and resizeAround in
-   ui/motion.js, which home.js now imports.
+   ui/motion.js, which home.js now imports. v60 is every FBS conference:
+   teams.json and schedule.json grow to all of them, and only the new
+   core/rules.js and core/plan.js read plan.json's conferenceChoices - the old
+   pair beside the new teams.json finds no conference list that matches it and
+   lets a pool pick from every FBS team. The rules sheet's conferences list
+   moves to a popover with it (ui/settings.js and components.css together).
+   v61: a pool that is out draws the coach's graded weeks as a solid line
+   (route__line--tracked) and groups its review band (review__groups), so
+   ui/coach.js and ui/notices.js need the components.css they were written
+   against - the old one leaves the new line with no stroke at all.
 
    "Must not keep half of" is the whole point, and v4 is what that phrase was
    written for. Every shell file is cached first and refreshed on its own a few
@@ -113,7 +122,7 @@
    needs a hand here: ENGINE_VERSION in src/js/core/recommend.js is part of
    every plan's key, so a plan can only ever be read back by the engine that
    wrote it. Bump it there when the search or the ranking changes shape. */
-const CACHE = "sudden-death-v59";
+const CACHE = "sudden-death-v61";
 
 /**
  * Kept from install rather than on first use, so the first launch after an

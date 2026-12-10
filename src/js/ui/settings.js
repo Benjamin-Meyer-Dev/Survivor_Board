@@ -4,16 +4,16 @@
  * The gear beside the league picker opens a modal `<dialog>` holding
  * everything about a league that is not a pick. The code and the link to join
  * by are at the top, because handing those out is the most common reason to
- * open it, and the name is edited in place there; adding a pool, and taking a
- * pool or the league down, sit with them, since all of it is about the league
- * itself rather than about how it is played. Those stay put. Only the rules scroll -
- * which weeks of the season it runs over, how many picks a week and for how
- * many of those weeks, how many buy backs and which weeks one can cover, which
- * conferences a college season picks from, and whether the playoffs carry the
- * regular season's picks over (ruleGroups says why in that order). Native
- * dialog, so the focus
- * trap, the backdrop, Esc and the top layer are the platform's rather than
- * three hundred lines of ours.
+ * open it, and the name is edited in place there; taking a pool or the league
+ * down sits with them, since it is about the league itself rather than about
+ * how it is played. Those stay put. Under them everything scrolls: the pools
+ * the league could add, then the rules - which weeks of the season it runs
+ * over, how many picks a week and for how many of those weeks, how many buy
+ * backs and which weeks one can cover, which conferences a college season
+ * picks from, and whether the playoffs carry the regular season's picks over
+ * (ruleGroups says why in that order). Native dialog, so the focus trap, the
+ * backdrop, Esc and the top layer are the platform's rather than three hundred
+ * lines of ours.
  *
  * Edits are a draft until Save. Changing a rule re-plans the season - a beam
  * search over every remaining week - so committing on each tap would run it
@@ -209,6 +209,9 @@ function buildSheet(root) {
           <p class="settings__pool" hidden>
             Read-only on this device: the rules can be read here and not changed.
           </p>
+          <div class="settings__take"></div>
+        </div>
+        <div class="settings__body">
           <div class="settings__add">
             <p class="settings__label" id="settings-add-label">Pools</p>
             <div class="settings__choices settings__choices--pools" role="group"
@@ -222,9 +225,8 @@ function buildSheet(root) {
             <button type="button" class="settings__btn settings__btn--go settings__add-go"
                     data-add="go" disabled>Add a pool</button>
           </div>
-          <div class="settings__take"></div>
+          <div class="settings__rules"></div>
         </div>
-        <div class="settings__body"></div>
         <div class="settings__foot">
           <button type="button" class="settings__btn settings__btn--quiet settings__cancel">Cancel</button>
           <button type="button" class="settings__btn settings__btn--go settings__save">Save rules</button>
@@ -314,8 +316,8 @@ function buildSheet(root) {
   // One listener for every control in the sheet: they are rebuilt on each
   // paint, so binding per control would leak a listener per keystroke. On the
   // form rather than on the body, because the take-down buttons live in the
-  // pinned head and the rules in the part that scrolls, and both are rebuilt
-  // by the same paint.
+  // pinned head and the pools and the rules in the part that scrolls, and all
+  // of them are rebuilt by the same paint.
   form.addEventListener("click", (event) => {
     const add = event.target.closest("[data-add]");
     if (add) {
@@ -358,11 +360,12 @@ function buildSheet(root) {
 }
 
 /**
- * The pools to add: always open, every kind there is as a pill of the same
- * size, the ones the league already runs lit and greyed out, the rest ticked
- * on and off by a tap - as many at once as are wanted. Add puts every one
- * ticked into the league for everyone in it and shuts the sheet; the board
- * opens on the first of them once the sheet has gone, like a removal.
+ * The pools to add: always open, at the top of the part that scrolls, every
+ * kind there is as a pill of the same size, the ones the league already runs
+ * lit and greyed out, the rest ticked on and off by a tap - as many at once as
+ * are wanted. Add puts every one ticked into the league for everyone in it and
+ * shuts the sheet; the board opens on the first of them once the sheet has
+ * gone, like a removal.
  */
 function addPools(root, dialog, control) {
   if (control.dataset.add === "pick") {
@@ -461,8 +464,8 @@ function takeDown(root, dialog, step) {
 
 /**
  * Taking a pool out of the league, and taking the league down. Pinned in the
- * head with the name, the code and the pools to add, because all of it is
- * about the league rather than about how it is played, and because a button
+ * head with the name and the code, because all of it is about the league
+ * rather than about how it is played, and because a button
  * that ends a league for everyone in it should not be something you have to go
  * looking for at the bottom of a scroll. The last pool cannot go on its own - a
  * league with no board is nothing to open - so that button waits for the
@@ -560,8 +563,10 @@ function paint(root, keep = null) {
   // Patched rather than rebuilt (ui/patch.js). A group whose number changed is
   // replaced as it always was; the weeks group is kept while its markup holds,
   // and its pills are keyed separately below - a week ticked used to rebuild
-  // every pill in the row.
-  const body = root.querySelector(".settings__body");
+  // every pill in the row. The rules have a box of their own inside the part
+  // that scrolls, because the pools to add sit above them there and are not
+  // the patch's to take away.
+  const body = root.querySelector(".settings__rules");
   const open = Boolean(root.querySelector(".settings")?.open);
   const hadWeeks = body.querySelector("[data-weeks]");
 
@@ -597,9 +602,12 @@ function paint(root, keep = null) {
   paintAdd(root);
   paintTake(root, open);
 
-  for (const control of root.querySelectorAll(".settings__body [data-rule]")) {
+  for (const control of root.querySelectorAll(".settings__rules [data-rule]")) {
     if (!canWrite) control.disabled = true;
   }
+  // A list that was open is open again on its rebuilt group, before focus is
+  // put back into it below (a closed list holds nothing that can take focus).
+  syncDrops(body);
   // Read-only devices can read what the league runs and change none of it,
   // and that includes taking any of it down.
   for (const button of root.querySelectorAll(".settings__take [data-danger]")) {
@@ -614,7 +622,7 @@ function paint(root, keep = null) {
   // Named for what they are rather than "group", which is the markup helper
   // this function calls: a const of that name here shadows it for the whole
   // of paint, and the fields would never be built at all.
-  const siblings = [...root.querySelectorAll(`.settings__body [data-rule="${rule}"]`)];
+  const siblings = [...root.querySelectorAll(`.settings__rules [data-rule="${rule}"]`)];
   const same = step
     ? siblings.find((control) => control.dataset.step === step && !control.disabled)
     : siblings.find((control) => control.dataset.value === value);
@@ -874,28 +882,43 @@ const DROP_CHEVRON = `<svg class="settings__drop-chevron" viewBox="0 0 24 24" ar
 const DROP_TICK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>`;
 
 /**
- * The dropdowns that are open, by their group's key, and which way each list
- * hangs ("down", or "up" where there was no room under it). In the module
- * rather than on the page because a tick re-plans the draft and the group it
- * is in is built again (ui/patch.js replaces a group whose markup changed), so
- * open has to be something the markup says or every tick would shut the list
- * it was made in. Cleared when the sheet shuts (bindDrops).
+ * The dropdowns that are open, by their group's key: which way each list hangs
+ * ("down", or "up" where there was no room under it) and how far down it was
+ * scrolled. In the module rather than on the page because a tick re-plans the
+ * draft and the group it is in is built again (ui/patch.js replaces a group
+ * whose markup changed), so open has to be something the markup says, and the
+ * list put back where it was, or every tick would shut the list it was made in
+ * or throw it back to its top. Cleared when the sheet shuts (bindDrops).
+ *
+ * @type {Map<string, {way:"down"|"up", scroll:number}>}
  */
 const openDrops = new Map();
 
 /**
- * A choice of several from a short list, as a dropdown: a key that says what is
- * chosen - "All", or the names - and under it, on a tap, the list with a box to
- * tick on each row. It stays open while the boxes are ticked, so choosing two
- * of three is two taps and not four; a tap anywhere else, Esc, or the key
- * again puts it away. The last one ticked stays ticked (stepDraft), so a pool
- * always picks from somewhere.
+ * What a dropdown's key says is chosen: "All", the one or two names, or past
+ * that how many of how many - eleven conferences' names do not fit a key the
+ * width of a stepper, and three of them cut off after the second read as two.
+ */
+function dropSummary(entries) {
+  const chosen = entries.filter((entry) => entry.on);
+  if (chosen.length === entries.length) return "All";
+  if (chosen.length <= 2) return chosen.map((entry) => entry.label).join(", ");
+  return `${chosen.length} of ${entries.length}`;
+}
+
+/**
+ * A choice of several from a list, as a dropdown: a key that says what is
+ * chosen (dropSummary) and, on a tap, the list with a box to tick on each row.
+ * It stays open while the boxes are ticked, so choosing two is two taps and
+ * not four; a tap anywhere else, Esc, or the key again puts it away. The last
+ * one ticked stays ticked (stepDraft), so a pool always picks from somewhere.
  *
- * Laid over the rules next to it rather than pushing them down, so the sheet
- * does not change shape while the list is out. It hangs under its key unless
- * the rules run out first - the conferences sit near the end of them - and
- * then it stands on top of it instead, rather than running into the sheet's
- * foot (setDrop).
+ * The list is a popover, in the top layer over the whole sheet rather than
+ * inside the part that scrolls: laid over the rules there, a list of eleven
+ * made the sheet scroll to show it, and was cut off by the sheet's edges until
+ * it did. Up there it hangs from its key at a height of its own and scrolls
+ * inside itself, and it stands on top of the key instead where the screen has
+ * no room under it (placeDrop).
  *
  * @param {string} rule
  * @param {{value:string, label:string, on:boolean}[]} entries
@@ -904,22 +927,25 @@ const openDrops = new Map();
  */
 function dropdown(rule, entries, { key, legend, off = false }) {
   const open = !off && openDrops.has(key);
-  const up = open && openDrops.get(key) === "up";
-  const chosen = entries.filter((entry) => entry.on);
-  const summary =
-    chosen.length === entries.length ? "All" : chosen.map((entry) => entry.label).join(", ");
+  const up = open && openDrops.get(key).way === "up";
+  const summary = dropSummary(entries);
+  const named = entries
+    .filter((entry) => entry.on)
+    .map((entry) => entry.label)
+    .join(", ");
   const id = `drop-${key}`;
   return `
     <div class="settings__drop${open ? " is-open" : ""}${up ? " settings__drop--up" : ""}"
          data-drop="${escapeHtml(key)}">
       <button type="button" class="settings__drop-toggle" aria-expanded="${open}"
-              aria-controls="${escapeHtml(id)}" aria-label="${escapeHtml(`${legend}: ${summary}`)}"
+              aria-controls="${escapeHtml(id)}"
+              aria-label="${escapeHtml(`${legend}: ${summary === "All" ? summary : named}`)}"
               ${off ? "disabled" : ""}>
         <span class="settings__drop-summary">${escapeHtml(summary)}</span>
         ${DROP_CHEVRON}
       </button>
       <div class="settings__drop-menu" id="${escapeHtml(id)}" role="group"
-           aria-label="${escapeHtml(legend)}" ${open ? "" : "hidden"}>
+           aria-label="${escapeHtml(legend)}" popover="manual">
         ${entries
           .map(
             ({ value, label, on }) => `
@@ -954,16 +980,21 @@ export function bindDrops(form) {
 
   // Esc puts the list away and leaves the sheet where it is: the key's press
   // is answered here, so the dialog never hears it as a request to close.
-  // Whatever has focus - Safari does not focus a button that is tapped, so
-  // the sheet itself can still hold it while the list is out.
-  form.closest("dialog")?.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    const drop = form.querySelector(".settings__drop.is-open");
-    if (!drop) return;
-    event.preventDefault();
-    event.stopPropagation();
-    setDrop(drop, false, { refocus: true });
-  });
+  // Whatever has focus, on the document rather than the dialog - Safari does
+  // not focus a button that is tapped, and a tick rebuilds the option that had
+  // it, so the press can come from the body as well as from inside the sheet.
+  form.ownerDocument.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !form.closest("dialog")?.open) return;
+      const drop = form.querySelector(".settings__drop.is-open");
+      if (!drop) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setDrop(drop, false, { refocus: true });
+    },
+    true,
+  );
 
   // A press or a focus anywhere but the list (and its key) puts it away; the
   // press itself still lands.
@@ -975,8 +1006,37 @@ export function bindDrops(form) {
   form.ownerDocument.addEventListener("pointerdown", outside, true);
   form.ownerDocument.addEventListener("focusin", outside, true);
 
+  // The list hangs in the top layer, fixed to the screen, so it follows its
+  // key by hand: as the rules under it scroll, as the sheet travels to a new
+  // height (resizeAround in the new-league sheet), and as the screen turns. A
+  // scroll inside the list itself is only remembered, for the rebuild a tick
+  // brings (syncDrops).
+  const follow = (measure) => {
+    for (const drop of form.querySelectorAll(".settings__drop.is-open")) {
+      placeDrop(drop, { measure });
+    }
+  };
+  form.addEventListener(
+    "scroll",
+    (event) => {
+      const list = event.target;
+      if (list?.matches?.(".settings__drop-menu")) {
+        const state = openDrops.get(list.closest("[data-drop]")?.dataset.drop);
+        if (state) state.scroll = list.scrollTop;
+        return;
+      }
+      follow(false);
+    },
+    true,
+  );
+  form.ownerDocument.defaultView?.addEventListener("resize", () => follow(true));
+  const dialog = form.closest("dialog");
+  if (dialog && typeof ResizeObserver === "function") {
+    new ResizeObserver(() => follow(false)).observe(dialog);
+  }
+
   // Shut with the sheet, so it opens again with every list put away.
-  form.closest("dialog")?.addEventListener("close", () => {
+  dialog?.addEventListener("close", () => {
     for (const drop of form.querySelectorAll(".settings__drop.is-open")) {
       setDrop(drop, false, { now: true });
     }
@@ -984,16 +1044,27 @@ export function bindDrops(form) {
 }
 
 /**
+ * Put back every list a repaint rebuilt while it was open: shown again on its
+ * new group, where it was, scrolled as far as it had been. Called by either
+ * sheet straight after it patches its rules and before it puts focus back,
+ * because focus can only go back into a list that is showing.
+ *
+ * @param {HTMLElement|null} scope What was patched.
+ */
+export function syncDrops(scope) {
+  for (const drop of scope?.querySelectorAll(".settings__drop.is-open") ?? []) {
+    const menu = drop.querySelector(".settings__drop-menu");
+    if (!menu || showing(menu) || !drop.closest("dialog")?.open || !showMenu(menu)) continue;
+    placeDrop(drop, { measure: true });
+    menu.scrollTop = openDrops.get(drop.dataset.drop)?.scroll ?? 0;
+  }
+}
+
+/**
  * Open or shut one dropdown where it stands, without a repaint: nothing about
  * the rules has changed. The list fades out of its key on the way in and back
- * into it on the way out (drop-enter, menu-exit in motion.css), and is hidden
- * once it has gone.
- *
- * Which way it hangs is decided as it opens, from the rules around it: under
- * the key while there are rules enough below to lay it over, on top of the key
- * where there are not and there are above - otherwise it would hang past the
- * end of the rules and into the sheet's foot. Then the part that scrolls
- * brings the whole list into view.
+ * into it on the way out (drop-enter, menu-exit in motion.css), and leaves the
+ * top layer once it has gone.
  *
  * @param {HTMLElement} drop
  * @param {boolean} open
@@ -1010,22 +1081,16 @@ function setDrop(drop, open, { refocus = false, now = false } = {}) {
 
   if (open) {
     menu.classList.remove("is-closing");
-    // The room is measured with the list out of the way: laid over the rules,
-    // it adds to how far they scroll.
-    menu.hidden = true;
-    const room = roomAround(drop, toggle);
-    menu.hidden = false;
-    const need = menu.offsetHeight + 6;
-    const way = room && room.below < need && room.above >= need ? "up" : "down";
-    openDrops.set(key, way);
-    drop.classList.toggle("settings__drop--up", way === "up");
-    if (room) reveal(room.box, [toggle, menu]);
+    openDrops.set(key, { way: "down", scroll: 0 });
+    if (!showing(menu) && !showMenu(menu)) return;
+    menu.scrollTop = 0;
+    placeDrop(drop, { measure: true, fresh: true });
     playOnce(menu, ["is-opening"], { subtree: false });
     return;
   }
   openDrops.delete(key);
-  if (now || menu.hidden || prefersReducedMotion()) {
-    menu.hidden = true;
+  if (now || !showing(menu) || prefersReducedMotion()) {
+    hideMenu(menu);
     return;
   }
   menu.classList.remove("is-opening");
@@ -1033,44 +1098,108 @@ function setDrop(drop, open, { refocus = false, now = false } = {}) {
   afterMotion(menu, { subtree: false }).then(() => {
     menu.classList.remove("is-closing");
     // Opened again while it was on its way out: leave it showing.
-    if (!openDrops.has(key)) menu.hidden = true;
+    if (!openDrops.has(key)) hideMenu(menu);
   });
 }
 
-/**
- * How much of the scrolling part there is under a dropdown's key and over it,
- * scrolled into view or not (setDrop), or null where nothing round it scrolls.
- */
-function roomAround(drop, toggle) {
-  let box = drop.parentElement;
-  while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
-  if (!box) return null;
-  const port = box.getBoundingClientRect();
-  const key = toggle.getBoundingClientRect();
-  return {
-    box,
-    below: port.bottom - key.bottom + (box.scrollHeight - box.scrollTop - box.clientHeight),
-    above: key.top - port.top + box.scrollTop,
-  };
-}
+/** The gap between a key and its list, and the least a list keeps off the screen's edges. */
+const DROP_GAP = 6;
+const DROP_EDGE = 8;
+
+/** What placeDrop measured of each open list, by its menu node: a scroll moves the key, not the list. */
+const dropSizes = new WeakMap();
 
 /**
- * Scroll the part that scrolls just far enough to show the key and its list
- * whole, with a little of the sheet either side. Both, not the list alone: a
- * list standing on a key at the foot of the view would otherwise push the key
- * out of it, and the key is what says what was chosen.
+ * Hang an open list from its key. Under it where the screen has room for the
+ * whole list or more room than over it, on top of it otherwise - decided as it
+ * opens (`fresh`) and kept after, so a scroll never flips it - and its
+ * right edge on the key's, as wide as the key at least. Never taller than the
+ * room on its side: past that it scrolls inside itself, to the height the
+ * stylesheet caps it at (--drop-max) or less.
+ *
+ * A key scrolled out of the part it scrolls in puts its list away: a list
+ * hanging from nothing reads as a fault.
+ *
+ * @param {HTMLElement} drop
+ * @param {{measure?:boolean, fresh?:boolean}} [options] `measure` takes the
+ *   list's own size again, which only a rebuild or a new screen can change.
  */
-function reveal(box, nodes) {
-  const port = box.getBoundingClientRect();
-  const rects = nodes.map((node) => node.getBoundingClientRect());
-  const top = Math.min(...rects.map((rect) => rect.top));
-  const bottom = Math.max(...rects.map((rect) => rect.bottom));
-  const pad = 12;
-  let by = 0;
-  if (bottom > port.bottom - pad) by = bottom - (port.bottom - pad);
-  if (top - by < port.top + pad) by = top - (port.top + pad);
-  if (Math.abs(by) < 1) return;
-  box.scrollBy({ top: by, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+function placeDrop(drop, { measure = false, fresh = false } = {}) {
+  const state = openDrops.get(drop.dataset.drop);
+  const toggle = drop.querySelector(".settings__drop-toggle");
+  const menu = drop.querySelector(".settings__drop-menu");
+  if (!state || !menu || !showing(menu)) return;
+
+  let size = dropSizes.get(menu);
+  if (measure || !size) {
+    size = { port: scrollerOf(drop) };
+    menu.style.minWidth = `${Math.round(toggle.getBoundingClientRect().width)}px`;
+    menu.style.maxHeight = "";
+    size.tall = menu.offsetHeight;
+    size.wide = menu.offsetWidth;
+    dropSizes.set(menu, size);
+  }
+
+  const key = toggle.getBoundingClientRect();
+  const port = size.port?.getBoundingClientRect();
+  if (port && (key.bottom <= port.top || key.top >= port.bottom)) {
+    setDrop(drop, false);
+    return;
+  }
+
+  const screen = drop.ownerDocument.documentElement;
+  const below = screen.clientHeight - key.bottom - DROP_GAP - DROP_EDGE;
+  const above = key.top - DROP_GAP - DROP_EDGE;
+  if (fresh) state.way = size.tall <= below || below >= above ? "down" : "up";
+  drop.classList.toggle("settings__drop--up", state.way === "up");
+
+  const room = Math.max(0, Math.floor(state.way === "up" ? above : below));
+  const height = Math.min(size.tall, room);
+  menu.style.maxHeight = height < size.tall ? `${height}px` : "";
+  const left = Math.min(
+    Math.max(key.right - size.wide, DROP_EDGE),
+    screen.clientWidth - DROP_EDGE - size.wide,
+  );
+  menu.style.left = `${Math.round(Math.max(left, DROP_EDGE))}px`;
+  menu.style.top = `${Math.round(
+    state.way === "up" ? key.top - DROP_GAP - height : key.bottom + DROP_GAP,
+  )}px`;
+}
+
+/** The nearest box round a dropdown that scrolls, or null. */
+function scrollerOf(drop) {
+  let box = drop.parentElement;
+  while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+  return box;
+}
+
+/** Whether a list is up in the top layer. */
+function showing(menu) {
+  try {
+    return menu.matches(":popover-open");
+  } catch {
+    return false;
+  }
+}
+
+/** Into the top layer; false where the browser has no popovers or would not show it. */
+function showMenu(menu) {
+  try {
+    menu.showPopover();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Out of the top layer, where it is in it. */
+function hideMenu(menu) {
+  if (!showing(menu)) return;
+  try {
+    menu.hidePopover();
+  } catch {
+    /* already gone with its group */
+  }
 }
 
 /**

@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 import { CONFIG } from "../src/js/config.js";
-import { buildBoard } from "../src/js/core/plan.js";
+import { buildBoard, conferenceChoices, rulesOf } from "../src/js/core/plan.js";
 import { SPORTS, SPORT_IDS } from "../src/js/sports.js";
 import { objectiveOf } from "../src/js/core/objective.js";
 import { formatOf } from "../src/js/core/playoffs.js";
@@ -52,8 +52,17 @@ async function validate(league) {
     read("ratings.json"),
   ]);
 
+  // Every team the season lists, and the ones the plan's own pool picks from:
+  // the college file carries every FBS conference and the plan plays three of
+  // them (rules.conferences); the NFL's is grouped by division, offers no
+  // choice (conferenceChoices) and plays all of it.
+  const listed = Object.entries(teams.conferences);
+  const playing = conferenceChoices(plan.rules, teams) ? rulesOf(plan).conferences : null;
+  const roster = new Set(listed.flatMap(([, members]) => Object.keys(members)));
   const eligible = new Set(
-    Object.values(teams.conferences).flatMap((roster) => Object.keys(roster)),
+    listed
+      .filter(([conference]) => !playing || playing.includes(conference))
+      .flatMap(([, members]) => Object.keys(members)),
   );
   const scale = teams.ratingSource ?? "power";
   const objective = objectiveOf(plan.rules);
@@ -185,10 +194,11 @@ async function validate(league) {
     }
   }
 
-  // Every eligible team must have a rating, or its projected spread would
+  // Every team the season lists must have a rating - any of them can be
+  // picked once a pool ticks its conference - or its projected spread would
   // silently fall back to nothing.
   const rated = new Set(Object.keys(ratings.ratings));
-  for (const team of eligible) {
+  for (const team of roster) {
     if (!rated.has(team)) failures.push(`"${team}" is eligible but has no ${scale} rating`);
   }
 

@@ -49,7 +49,7 @@ import { formatCode, normaliseCode, isCode, formatPersonId } from "../core/code.
 import { escapeHtml } from "../core/format.js";
 import { mergeRules, onlyEditable } from "../core/rules.js";
 import { delegate } from "./events.js";
-import { bindDrops, ruleGroups, stepDraft } from "./settings.js";
+import { bindDrops, ruleGroups, stepDraft, syncDrops } from "./settings.js";
 import { watchReorder } from "./reorder.js";
 import { rosterMarkup } from "./roster.js";
 import { frame, reconcile } from "./patch.js";
@@ -899,6 +899,9 @@ function fillCreateRules(form, box) {
       })
       .join(""),
   );
+  // A conferences list open on a section the patch rebuilt is shown again
+  // before paintCreateRules puts focus back into it.
+  syncDrops(box);
 }
 
 /**

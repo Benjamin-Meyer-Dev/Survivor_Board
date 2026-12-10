@@ -21,6 +21,22 @@
  * Adding a sport is a folder under data/ and an entry here.
  */
 
+/* Every conference data/cfb/teams.json groups its teams by, power first, the
+   way the college plan lists them (plan.json rules.conferenceChoices). */
+const CFB_CONFERENCES = Object.freeze([
+  "SEC",
+  "Big Ten",
+  "Big 12",
+  "ACC",
+  "American",
+  "C-USA",
+  "MAC",
+  "Mountain West",
+  "Pac-12",
+  "Sun Belt",
+  "Independents",
+]);
+
 export const SPORTS = Object.freeze({
   nfl: {
     id: "nfl",
@@ -72,7 +88,9 @@ export const SPORTS = Object.freeze({
     /* College lines swing further, so the flag waits for a bigger move. */
     lineMoveFlag: 4,
     ratingLabel: "SP+",
-    conferences: ["SEC", "Big Ten", "Big 12"],
+    /* Every FBS conference, with the independents as one more: the
+       conferences sheet's list, in the order it shows them. */
+    conferences: CFB_CONFERENCES,
     /* Two picks a week and no forgiveness, which is how the college pools
        these boards were built for run. Thirteen weeks of regular season, the
        schedule's, and then the College Football Playoff's four rounds as
@@ -89,9 +107,12 @@ export const SPORTS = Object.freeze({
       buyBackWeeks: [],
       buyBacks: 0,
       freshPlayoffs: false,
-      /* Every conference the season carries, which is what a new pool picks
-         from until someone narrows it in the sheet (mergeRules). */
+      /* The three the college pools these boards were built for play, which
+         is what a new pool picks from until someone changes it in the sheet;
+         any of the season's (`conferenceChoices`) can be ticked there
+         (mergeRules). */
       conferences: ["SEC", "Big Ten", "Big 12"],
+      conferenceChoices: CFB_CONFERENCES,
     },
   },
 });
