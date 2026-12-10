@@ -48,7 +48,7 @@ import { formatCode, normaliseCode, isCode, formatPersonId } from "../core/code.
 import { escapeHtml } from "../core/format.js";
 import { mergeRules, onlyEditable } from "../core/rules.js";
 import { delegate } from "./events.js";
-import { group, ruleGroups, stepDraft, weekPills } from "./settings.js";
+import { ruleGroups, stepDraft } from "./settings.js";
 import { watchReorder } from "./reorder.js";
 import { rosterMarkup } from "./roster.js";
 import { frame, reconcile } from "./patch.js";
@@ -887,21 +887,9 @@ function fillCreateRules(form, box) {
         const season = seasonOf(kind);
         const rules = draftFor(kind, season);
         const calendar = calendarFor(season);
-        const { weekName } = calendar;
-        const run = season.weeks.filter((week) => week >= rules.startWeek && week <= rules.endWeek);
         return `<section class="home__pool-rules" data-key="${kind}" data-pool="${kind}">
           ${named ? `<p class="home__label">${escapeHtml(POOL_KINDS[kind].label)}</p>` : ""}
           ${ruleGroups(rules, { ...calendar, scope: `${kind}-` })}
-          ${
-            rules.buyBacks > 0
-              ? group({
-                  key: `${kind}-buyBackWeeks`,
-                  legend: "Buy Back Weeks",
-                  stack: true,
-                  controls: `<div class="settings__weeks">${weekPills(run, rules, weekName)}</div>`,
-                })
-              : ""
-          }
         </section>`;
       })
       .join(""),

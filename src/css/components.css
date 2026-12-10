@@ -1103,9 +1103,17 @@ button.league-bar__face[aria-expanded="true"] {
   color: var(--on-neutral);
 }
 
-.settings__body [data-rule]:disabled {
+/* In either sheet that sets a pool's rules (this one and the new-league one). */
+.settings__group [data-rule]:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* A rule that does not apply to what is set stays in its place, greyed out
+   whole: its name and its count with its controls. */
+.settings__group.is-off .settings__legend,
+.settings__group.is-off .settings__count {
+  opacity: 0.4;
 }
 
 /* The chalk line closes the scrolling middle off the way the head's opens it,
