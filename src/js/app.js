@@ -35,6 +35,7 @@ import { useWorkerForSearch } from "./worker-search.js";
 import { createStore, knownEntry } from "./store/index.js";
 import {
   accessGranted,
+  addPool,
   adoptOldStorage,
   claimId,
   createLeague,
@@ -543,16 +544,52 @@ const files = new Map();
 async function startingNow(kinds) {
   const rules = {};
   for (const id of normaliseKinds(kinds)) {
-    const odds = await loadJson("odds.json", POOL_KINDS[id].sport).catch(() => null);
-    const week = Number(odds?.currentWeek);
-    if (Number.isInteger(week) && week > 1) rules[id] = { startWeek: week };
+    const { sport } = POOL_KINDS[id];
+    const [plan, odds] = await Promise.all([
+      loadJson("plan.json", sport).catch(() => null),
+      loadJson("odds.json", sport).catch(() => null),
+    ]);
+    const week = openWeek(plan, odds);
+    if (week > 1) rules[id] = { startWeek: week };
     // Made once the regular season is over, a pool plays what is left of the
     // season - the playoffs, to the final - rather than the one round it was
-    // made in.
+    // made in. And one pick a round: two a round with no repeats asks for
+    // both sides of the final, which no run survives.
     const { endWeek, weeks } = POOL_KINDS[id].rules;
-    if (rules[id] && week > endWeek && weeks > week) rules[id].endWeek = weeks;
+    if (rules[id] && week > endWeek) {
+      if (weeks > week) rules[id].endWeek = weeks;
+      rules[id].picksPerWeek = 1;
+    }
   }
   return rules;
+}
+
+/** How long after a week's first kickoff its slate is certainly played. */
+const WEEK_PLAYED_MS = 7 * 24 * 3600 * 1000;
+
+/**
+ * The first week a pool made now can still play: the week the odds feed is on,
+ * or the next one once that week's slate is a week behind us.
+ *
+ * The feed stays on a week until the next is five days off (scripts/lib/
+ * weeks.mjs), which in a gap between rounds leaves it on a week that is over:
+ * college's last regular week is three weeks before its playoff's first round,
+ * and a pool made in between started - and, since that was the regular
+ * season's last week, ended - on a week nobody could pick any more.
+ *
+ * @param {object|null} plan
+ * @param {object|null} odds
+ * @param {number} [now]
+ * @returns {number} 1 before the season, or when the feed says nothing.
+ */
+function openWeek(plan, odds, now = Date.now()) {
+  const week = Number(odds?.currentWeek);
+  if (!Number.isInteger(week) || week <= 1) return 1;
+  const weeks = plan?.weeks ?? [];
+  const at = weeks.findIndex((entry) => entry.week === week);
+  const kickoff = Date.parse(`${weeks[at]?.kickoff}T00:00:00Z`);
+  const next = at >= 0 ? weeks[at + 1] : null;
+  return next && now >= kickoff + WEEK_PLAYED_MS ? next.week : week;
 }
 
 /**
@@ -576,13 +613,12 @@ function ensureSeasons() {
           loadJson("odds.json", sport).catch(() => null),
         ]);
         const names = weekNamesOf(plan);
-        const week = Number(odds?.currentWeek);
         return [
           sport,
           {
             weeks: plan.weeks.map((entry) => entry.week),
             names: Object.fromEntries(Object.entries(names).map(([at, name]) => [at, name.short])),
-            currentWeek: Number.isInteger(week) && week > 1 ? week : 1,
+            currentWeek: openWeek(plan, odds),
             // How many teams it has and in which conferences, and which of its
             // weeks are playoff rounds: what bounds the picks a week, and
             // whether the sheet asks about conferences and the playoffs.
@@ -1199,6 +1235,7 @@ function render({ search = true, settle = RECOMMEND_DELAY_MS, board: prepared = 
     league: app.league,
     kind: app.kind,
     onRename: applyRename,
+    onAddPool: addCurrentPool,
     onRemovePool: removeCurrentPool,
     onDeleteLeague: deleteCurrentLeague,
   });
@@ -2428,7 +2465,7 @@ function applyRules(rules) {
  * Put a line in the notices area for the board, saying which action it is
  * about. One line at a time: the latest failure is the one worth reading.
  *
- * @param {"sync"|"refresh"|"rename"|"delete"|"remove"|"switch"} from
+ * @param {"sync"|"refresh"|"rename"|"delete"|"add"|"remove"|"switch"} from
  * @param {string} text
  */
 function say(from, text) {
@@ -2494,6 +2531,56 @@ async function deleteCurrentLeague() {
   // the board on screen, and it used to sit there through the list's round
   // trip with its league forgotten and the rest of it running.
   await goHome({ close: true });
+}
+
+/**
+ * Add a pool to the open league, for everyone in it - college beside the NFL -
+ * and move the board onto it, the way the picker moves between pools. It starts
+ * on its kind's rules from the first week its season still has to play
+ * (startingNow), as a pool in a league made today would; the gear on its board
+ * changes them.
+ *
+ * Once the row is written the pool is the league's whatever happens next, so
+ * the bar learns of it before the board is got ready: a board that then fails
+ * to open leaves the new pool in the picker, with the reason on the board.
+ */
+async function addCurrentPool(kind) {
+  const league = app.league;
+  if (!league || !app.store?.canWrite || app.switching) return;
+  app.switching = true;
+  markPoolLoading(el.league, true);
+
+  try {
+    const start = await startingNow([kind]);
+    const grown = await addPool(league.code, kind, start[kind] ?? null);
+    app.league = { ...app.league, kinds: grown.kinds, people: grown.people ?? league.people };
+    renderLeagueBar(el.league, barState(app.kind), BAR_HANDLERS);
+    markPoolLoading(el.league, true);
+    unsay("add");
+
+    const ready = await prepareLeague(app.league, kind);
+    const board = await readyBoard(ready);
+
+    markPoolLoading(el.league, false);
+    await fadeBoardOut();
+
+    adoptLeague(ready);
+    paintLeague(board);
+    window.history.replaceState(null, "", leagueHash(league.code, app.kind));
+    // The home page's card, behind the board: it names the league's pools.
+    reloadLeagues().catch(() => {});
+  } catch (error) {
+    say("add", error.message);
+    // Added from another phone a moment ago, say: the bar catches up.
+    revalidateLeague(league.code);
+    render({ search: false });
+  } finally {
+    markPoolLoading(el.league, false);
+    // In the same task as the class coming off, so the browser never paints
+    // the un-faded board in between.
+    if (unfadeBoard()) playSwitch();
+    app.switching = false;
+  }
 }
 
 /**

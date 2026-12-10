@@ -664,6 +664,44 @@ await directory.removePool(hostCode, "cfb-win");
 await assert.rejects(() => directory.removePool(hostCode, "nfl-win"), /last pool/);
 assert.ok(table.row(hostCode, "nfl-win"), "and the row is still there");
 
+/* --- adding a pool -------------------------------------------------------- */
+
+// A league grows a pool after it was made - college beside the NFL - as one
+// more row under its code, with everyone already in the league in it.
+await assert.rejects(() => directory.addPool(hostCode, "xfl-win"), /not a kind of pool/);
+await assert.rejects(
+  () => directory.addPool(hostCode, "nfl-win"),
+  /already runs NFL winners/,
+  "a pool the league already runs is not added twice",
+);
+await assert.rejects(() => directory.addPool("BXQK7HRTM4WD", "cfb-win"), /No league has that code/);
+const runningPool = structuredClone(table.row(hostCode, "nfl-win"));
+const grown = await directory.addPool(hostCode, "cfb-win", { startWeek: 5, objective: "lose" });
+assert.deepEqual(grown.kinds, ["nfl-win", "cfb-win"], "the league runs both");
+const addedRow = table.row(hostCode, "cfb-win");
+assert.equal(addedRow.name, runningPool.name, "under the league's own name");
+assert.deepEqual(
+  addedRow.entry.members.map((member) => member.id).sort(),
+  runningPool.entry.members.map((member) => member.id).sort(),
+  "with everyone already in the league in it",
+);
+assert.equal(addedRow.entry.rules.startWeek, 5, "on the rules it was added with");
+assert.equal(addedRow.entry.rules.objective, "win", "played the way its kind is");
+assert.deepEqual(addedRow.entry.picks, {}, "on a clean board");
+assert.deepEqual(
+  table.row(hostCode, "nfl-win"),
+  runningPool,
+  "and the pool already there is untouched",
+);
+assert.deepEqual(directory.myLeagues()[0].kinds, ["nfl-win", "cfb-win"], "the list follows");
+assert.equal(directory.myLeagues()[0].rules["cfb-win"].startWeek, 5, "with the new pool's rules");
+assert.deepEqual(
+  (await directory.leagueByCode(hostCode)).kinds,
+  ["nfl-win", "cfb-win"],
+  "and so does anyone opening the league",
+);
+await directory.removePool(hostCode, "cfb-win");
+
 // The whole league goes, and only that league.
 await directory.deleteLeague(hostCode);
 assert.equal(
@@ -831,6 +869,16 @@ assert.equal(offline[0].missing, false, "and does not call it missing");
 await directory.removePool(local.code, "cfb-lose");
 assert.deepEqual(directory.myLeagues()[0].kinds, ["nfl-win"], "a pool comes off the list");
 await assert.rejects(() => directory.removePool(local.code, "nfl-win"), /last pool/);
+// And added, with the board starting on this device.
+const localGrown = await directory.addPool(local.code, "cfb-win");
+assert.deepEqual(localGrown.kinds, ["nfl-win", "cfb-win"], "a pool can be added here too");
+const localEntry = JSON.parse(storage.getItem(scopeFor(local.code, "cfb-win").storageKey));
+assert.equal(localEntry.rules.objective, "win", "its board starts on this device");
+assert.deepEqual(
+  localEntry.members.map((member) => member.name),
+  ["Alone"],
+  "with the league's people in it",
+);
 await directory.deleteLeague(local.code);
 assert.deepEqual(directory.myLeagues(), [], "and a league comes off it whole");
 const aloneToo = await directory.createLeague({ name: "Alone Too", kinds: ["nfl-win"] });
@@ -906,7 +954,7 @@ console.log(
     "is used, a rename reaches this device's copies at once and every member row behind " +
     "them, leaving keeps the league and its other members, the last one out takes the " +
     "league's rows with them unless somebody joins in the same moment, two leagues never " +
-    "share a board and nor do a league's pools, a pool can be removed but never the last one, " +
+    "share a board and nor do a league's pools, a pool can be added to a running league with its people in it and removed but never the last one, " +
     "a league can be deleted whole, a delete the table refused is reported rather than " +
     "believed, old rows and old lists read as the pools they were, a device from " +
     "before the rename keeps its code, name, leagues and boards, a person's id read off one " +

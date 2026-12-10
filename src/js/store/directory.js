@@ -9,9 +9,10 @@
  * to do. A league is every row that shares a code - one name, one set of
  * members, and a board for each pool it was made with, so an NFL winners pool,
  * an NFL losers pool and a college pool can go to the same people as one link.
- * Which pools a league runs, and whether each is played for winners or for
- * losers, is fixed when it is made (see POOL_KINDS in sports.js). Creating a
- * league inserts a row per pool; joining one reads them all by code. There are
+ * Whether a pool is played for winners or for losers is fixed when it is made
+ * (see POOL_KINDS in sports.js); which pools a league runs can grow and shrink
+ * afterwards (addPool, removePool). Creating a league inserts a row per pool,
+ * adding a pool one more; joining one reads them all by code. There are
  * no accounts, so the code is the credential - see supabase/schema.sql for
  * exactly what that does and does not protect. A person is an id the same
  * way (myId, claimId): minted on their first phone, and typed into their next
@@ -1106,6 +1107,77 @@ export async function deleteLeague(code) {
   }
   forget(clean);
   forgetBoards(clean, KIND_IDS, { everything: true });
+}
+
+/**
+ * Add a pool to a league that is already running - a college pool beside the
+ * NFL one, say - for everyone in it: one more row under the league's code.
+ *
+ * Everyone already in the league is in the new pool from the start, so it is
+ * on their phones the next time they look and nobody has to join again. The
+ * board starts clean, on its kind's rules with `rules` laid over them, and
+ * played the way its kind is, whatever `rules` says - as createLeague does.
+ *
+ * @param {string} code
+ * @param {string} kind A kind id from sports.js.
+ * @param {object|null} [rules] Overrides for the new pool's rules.
+ * @returns {Promise<{code:string, name:string, kinds:string[],
+ *   rules:Object<string,object>}>} The league with the pool in it, as myLeagues
+ *   lists it.
+ * @throws When the kind is not one, the league is not found, it already runs
+ *   that pool, or the row could not be written.
+ */
+export async function addPool(code, kind, rules = null) {
+  const clean = normaliseCode(code);
+  const pool = POOL_KINDS[kind];
+  if (!pool) throw new Error("That is not a kind of pool.");
+
+  const client = await supabase();
+  const shared = client ? await fetchLeague(client, clean) : null;
+  const league = shared
+    ? summary(shared)
+    : client
+      ? null
+      : (myLeagues().find((each) => each.code === clean) ?? null);
+  if (!league) throw new Error("No league has that code.");
+  const already = `${league.name} already runs ${pool.label}.`;
+  if (league.kinds.includes(kind)) throw new Error(already);
+
+  const me = myId();
+  const people = league.people.some((member) => member.id === me)
+    ? league.people
+    : [...league.people, { id: me, name: myName(), joinedAt: new Date().toISOString() }];
+  const row = {
+    code: clean,
+    name: league.name,
+    sport: pool.sport,
+    objective: pool.objective,
+    entry: {
+      picks: {},
+      swaps: {},
+      rules: { ...mergeRules(pool.rules, rules), objective: pool.objective },
+      members: people,
+    },
+  };
+
+  if (client) {
+    const { error } = await client.from(CONFIG.supabase.table).insert(row);
+    // Somebody else added the same pool between the read and the write.
+    if (error?.code === "23505" || /duplicate key/i.test(error?.message ?? "")) {
+      throw new Error(already);
+    }
+    if (error) throw new Error(`Could not add the pool: ${explain(error)}`);
+    // The row as written, for the board about to open on it (store/rows.js).
+    rememberRow(clean, kind, { entry: row.entry, version: null });
+  } else {
+    writeLocalEntry(clean, kind, row.entry);
+  }
+
+  return remember({
+    ...league,
+    kinds: normaliseKinds([...league.kinds, kind]),
+    rules: { ...league.rules, [kind]: poolRules(rowToPool(row)) },
+  });
 }
 
 /**

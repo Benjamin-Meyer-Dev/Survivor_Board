@@ -8,8 +8,9 @@
  * A league can run more than one pool - an NFL winners pool, an NFL losers
  * pool and a college pool for the same people - so making one is a matter of
  * ticking the pools it runs, and its card opens the first of its boards. One
- * code covers them all. Which pools, and whether each is played for winners or
- * for losers, is fixed here and cannot be changed afterwards.
+ * code covers them all. Whether each is played for winners or for losers is
+ * fixed here; a pool can be added or taken out afterwards, from the gear on a
+ * board (ui/settings.js).
  *
  * A league's code is shown on its card rather than hidden behind a share
  * sheet, because the code is the whole of how anyone else gets in: it has to
@@ -803,9 +804,11 @@ function draftFor(kind, season) {
   if (held) return held;
   const start = season.currentWeek > 1 ? { startWeek: season.currentWeek } : null;
   // Made once the regular season is over, a pool plays what is left of the
-  // season - the playoffs, to the final - as startingNow in app.js has it.
+  // season - the playoffs, to the final - one pick a round, as startingNow in
+  // app.js has it.
   if (start && start.startWeek > POOL_KINDS[kind].rules.endWeek) {
     start.endWeek = season.weeks.at(-1);
+    start.picksPerWeek = 1;
   }
   const fresh = onlyEditable(mergeRules(POOL_KINDS[kind].rules, start, season.weeks));
   createDrafts.set(kind, fresh);

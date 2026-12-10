@@ -4,9 +4,9 @@
  * The gear beside the league picker opens a modal `<dialog>` holding
  * everything about a league that is not a pick. The code and the link to join
  * by are at the top, because handing those out is the most common reason to
- * open it, and the name is edited in place there; taking the pool or the
- * league down sits with them, since all three are about the league itself
- * rather than about how it is played. Those stay put. Only the rules scroll -
+ * open it, and the name is edited in place there; adding a pool, and taking a
+ * pool or the league down, sit with them, since all of it is about the league
+ * itself rather than about how it is played. Those stay put. Only the rules scroll -
  * which weeks of the season it runs over, how many picks a week and for how
  * many of those weeks, which conferences a college season picks from, how many
  * buy backs, which weeks a buy back can cover, and whether the playoffs carry
@@ -43,7 +43,7 @@ import {
 } from "../core/rules.js";
 import { formatCode, joinLink } from "../core/code.js";
 import { escapeHtml } from "../core/format.js";
-import { POOL_KINDS } from "../sports.js";
+import { POOL_KINDS, KIND_IDS } from "../sports.js";
 import { reconcile } from "./patch.js";
 import {
   afterMotion,
@@ -59,8 +59,13 @@ let onRenameLeague = () => {};
 let current = null;
 /** The rules being edited. Null while the sheet is shut. */
 let draft = null;
-/** Which take-down - "remove" or "delete" - is waiting on its second tap. */
+/**
+ * Which question the league's box is asking: "add" (which pool to add),
+ * "remove" or "delete" (each waiting on its second tap), or null for none.
+ */
 let danger = null;
+/** The pool picked in the add question; null until one is tapped (chosenToAdd). */
+let adding = null;
 /**
  * The pool the open sheet was opened on, as code/kind. Its draft, its name and
  * any question it is asking are that pool's, so a board that becomes another
@@ -74,6 +79,8 @@ let openFor = null;
 const poolOf = ({ league, kind }) => (league && kind ? `${league.code}/${kind}` : null);
 /** The markup the take-down box is showing, so a paint that changed nothing does not swap it. */
 const takeShowing = new WeakMap();
+/** And which question it was (`danger`), so a new answer to the same one is not a swap. */
+const takeAsking = new WeakMap();
 
 /* A cog with teeth, filled, so it reads as settings and not as a sun. */
 const GEAR_ICON = `
@@ -104,6 +111,8 @@ const FAILED_ICON = CLOSE_ICON;
  * @param {string|null} [handlers.kind] Which of the league's pools the board
  *   is showing, as a kind id; the rules in the sheet are that pool's.
  * @param {(name:string) => void} [handlers.onRename]
+ * @param {(kind:string) => void} [handlers.onAddPool] Add a pool the league
+ *   does not run yet, for everyone in it. Picked here before it is called.
  * @param {(kind:string) => void} [handlers.onRemovePool] Take one pool out of
  *   the league, for everyone in it. Asked for twice here before it is called.
  * @param {(code:string) => void} [handlers.onDeleteLeague] Take the league
@@ -112,7 +121,16 @@ const FAILED_ICON = CLOSE_ICON;
 export function renderSettings(
   root,
   board,
-  { canWrite, onSave, league = null, kind = null, onRename, onRemovePool, onDeleteLeague },
+  {
+    canWrite,
+    onSave,
+    league = null,
+    kind = null,
+    onRename,
+    onAddPool,
+    onRemovePool,
+    onDeleteLeague,
+  },
 ) {
   if (!root) return;
   onSaveRules = onSave;
@@ -122,6 +140,7 @@ export function renderSettings(
     canWrite,
     league,
     kind,
+    onAddPool: onAddPool ?? (() => {}),
     onRemovePool: onRemovePool ?? (() => {}),
     onDeleteLeague: onDeleteLeague ?? (() => {}),
   };
@@ -247,6 +266,7 @@ function buildSheet(root) {
     openFor = poolOf(current);
     draft = onlyEditable(current.board.rules);
     danger = null;
+    adding = null;
     keepOpen(dialog);
     paint(root);
     dialog.showModal();
@@ -282,7 +302,7 @@ function buildSheet(root) {
   form.addEventListener("click", (event) => {
     const take = event.target.closest("[data-danger]");
     if (take) {
-      takeDown(root, dialog, take.dataset.danger);
+      takeDown(root, dialog, take.dataset.danger, take.dataset.kind);
       return;
     }
     const control = event.target.closest("[data-rule]");
@@ -311,28 +331,46 @@ function buildSheet(root) {
   dialog.addEventListener("close", () => {
     draft = null;
     danger = null;
+    adding = null;
   });
 }
 
 /**
- * Removing a pool and deleting the league, each in two taps: the first turns
- * the button into a question, the second acts and shuts the sheet. Either is
- * for everyone in the league, which is why a question is asked at all - and
- * asked in place, in the sheet's own words, rather than in a browser dialog
- * that would look like nothing else on the board.
+ * Adding a pool, removing one and deleting the league, each in two taps: the
+ * first turns the button into a question, the second acts and shuts the sheet.
+ * Each is for everyone in the league, which is why a question is asked at all -
+ * and asked in place, in the sheet's own words, rather than in a browser dialog
+ * that would look like nothing else on the board. The add question is also
+ * which pool: a tap on one picks it (`pick`), and the go button says which.
  */
-function takeDown(root, dialog, step) {
+function takeDown(root, dialog, step, picked = null) {
   const { league, kind } = current;
   switch (step) {
+    case "add":
     case "remove":
     case "delete":
       danger = step;
+      adding = null;
+      paint(root);
+      break;
+    case "pick":
+      adding = picked;
       paint(root);
       break;
     case "cancel":
       danger = null;
+      adding = null;
       paint(root);
       break;
+    // A board for the new pool opens once the sheet has gone, like a removal.
+    case "confirm-add": {
+      const chosen = chosenToAdd();
+      danger = null;
+      adding = null;
+      draft = null;
+      if (chosen) closeDialog(dialog).then(() => current.onAddPool(chosen));
+      break;
+    }
     // The sheet leaves before the league does. Awaited rather than fired and
     // forgotten: removing a pool rebuilds the board underneath, and a sheet
     // still on screen while that happens is a sheet about a pool that is no
@@ -352,20 +390,67 @@ function takeDown(root, dialog, step) {
   }
 }
 
+/** The pools a league could add: every kind it does not run yet, in the registry's order. */
+function poolsToAdd(league) {
+  const running = new Set(league?.kinds ?? []);
+  return KIND_IDS.filter((id) => !running.has(id));
+}
+
 /**
- * Taking a pool out of the league, and taking the league down. Pinned in the
- * head with the name and the code, because all three are about the league
- * rather than about how it is played, and because a button that ends a league
- * for everyone in it should not be something you have to go looking for at the
- * bottom of a scroll. The last pool cannot go on its own - a league with no
- * board is nothing to open - so that button waits for the league to be deleted
- * instead, and says so on itself rather than in a line under the pair.
+ * The pool the add question has picked: the one tapped, or until one is, the
+ * other season played the same way as the pool on the board - an NFL winners
+ * league adding college is adding College winners far more often than it is
+ * adding NFL losers - and failing that the first there is.
+ */
+function chosenToAdd() {
+  const missing = poolsToAdd(current?.league);
+  if (missing.includes(adding)) return adding;
+  const objective = POOL_KINDS[current?.kind]?.objective;
+  return missing.find((id) => POOL_KINDS[id].objective === objective) ?? missing[0] ?? null;
+}
+
+/**
+ * Adding a pool, taking a pool out of the league, and taking the league down.
+ * Pinned in the head with the name and the code, because all of it is about
+ * the league rather than about how it is played, and because a button that
+ * ends a league for everyone in it should not be something you have to go
+ * looking for at the bottom of a scroll. The last pool cannot go on its own - a
+ * league with no board is nothing to open - so that button waits for the
+ * league to be deleted instead, and says so on itself rather than in a line
+ * under the pair; a league already running every pool has none to add, and
+ * that button says so the same way.
  */
 function takeDownMarkup() {
   const { league, kind } = current;
   const pool = POOL_KINDS[kind];
   const name = league?.name ?? "this league";
   const last = (league?.kinds?.length ?? 1) <= 1;
+  const missing = poolsToAdd(league);
+  const chosen = chosenToAdd();
+
+  if (danger === "add" && chosen) {
+    return `
+    <div class="settings__danger">
+      <p class="settings__danger-ask">
+        Add a pool to ${escapeHtml(name)}, for everyone in it.
+      </p>
+      <div class="settings__choices settings__choices--pools" role="group" aria-label="Pool to add">
+        ${missing
+          .map(
+            (id) => `
+        <button type="button" class="settings__week" data-danger="pick" data-kind="${id}"
+                aria-pressed="${id === chosen}">${escapeHtml(POOL_KINDS[id].label)}</button>`,
+          )
+          .join("")}
+      </div>
+      <div class="settings__danger-row">
+        <button type="button" class="settings__btn settings__btn--go"
+                data-danger="confirm-add">Add ${escapeHtml(POOL_KINDS[chosen].label)}</button>
+        <button type="button" class="settings__btn settings__btn--quiet"
+                data-danger="cancel">Not now</button>
+      </div>
+    </div>`;
+  }
 
   if (danger === "remove" && pool) {
     return `
@@ -401,6 +486,12 @@ function takeDownMarkup() {
 
   return `
     <div class="settings__danger">
+      <div class="settings__danger-row">
+        <button type="button" class="settings__btn settings__btn--quiet" data-danger="add"
+                ${missing.length ? "" : "disabled"}
+                title="${missing.length ? "Add a pool to the league, for everyone in it" : "The league already runs every pool there is"}"
+                >Add a pool</button>
+      </div>
       <div class="settings__danger-row">
         <button type="button" class="settings__btn settings__btn--quiet" data-danger="remove"
                 ${last || !pool ? "disabled" : ""}
@@ -859,25 +950,47 @@ function paintWeeks(box, weeks, rules, animate, weekName = String, off = false) 
  * keyboard user left on a node that is on its way out has nowhere to answer
  * from.
  *
+ * The same question with another answer in it - a pool picked in the add
+ * question - is written over in place rather than swapped: one pill lighting
+ * up is not a new box, and a cross-fade of the whole of it read as one. Focus
+ * stays on the control that was used.
+ *
  * @param {HTMLElement} root
  * @param {boolean} animate False while the sheet is being filled in to open,
  *   where there is nothing on screen yet to swap out of.
  */
 function paintTake(root, animate) {
   const box = root.querySelector(".settings__take");
+  // A pool to add that has since been added from another phone leaves the
+  // question with nothing to ask.
+  if (danger === "add" && !chosenToAdd()) danger = null;
   const html = takeDownMarkup();
   if (takeShowing.get(box) === html) return;
 
   const had = Boolean(box.firstElementChild);
-  const hadFocus = box.contains(document.activeElement);
+  const focused = box.contains(document.activeElement) ? document.activeElement : null;
+  const same = takeAsking.get(box) === danger;
   takeShowing.set(box, html);
+  takeAsking.set(box, danger);
 
-  if (!animate || !had || prefersReducedMotion()) {
+  if (!animate || !had || same || prefersReducedMotion()) {
     box.innerHTML = html;
   } else {
     swapContents(box, html);
   }
-  if (hadFocus) box.querySelector("[data-danger]:not(:disabled)")?.focus();
+  if (!focused) return;
+  // The new contents only: a swap keeps the old in the box while it leaves.
+  const controls = [...box.querySelectorAll("[data-danger]:not(:disabled)")].filter(
+    (control) => !control.closest(".motion-leaving"),
+  );
+  const again = same
+    ? controls.find(
+        (control) =>
+          control.dataset.danger === focused.dataset.danger &&
+          control.dataset.kind === focused.dataset.kind,
+      )
+    : null;
+  (again ?? controls[0])?.focus();
 }
 
 /**

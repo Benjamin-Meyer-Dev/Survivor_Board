@@ -244,7 +244,13 @@ export function renderPitch(root, board, viewWeek, handlers) {
   // narrowing the pool's run, say). A pick or a lock leaves the field exactly
   // where it was scrolled: recentring it on every tap was a measurement in
   // the middle of the render's writes, and a field that moved on its own.
-  if (first || viewing.get(root) !== viewWeek) markViewing(root, viewWeek, { behavior: "auto" });
+  // The strip's own weeks are part of the place, not just the week: another
+  // pool on the same week number - NFL week 14 to the college playoff's first
+  // round, week 14 too - is the 14th yard line on one field and the first on
+  // the other, and the bracket and the scroll used to stay on the old one.
+  if (first || viewing.get(root) !== placeOf(weeks, viewWeek)) {
+    markViewing(root, viewWeek, { behavior: "auto" });
+  }
   const bracket = track.querySelector("[data-bracket]");
   if (bracket?.classList.contains("pitch__bracket--placing")) {
     requestAnimationFrame(() => bracket.classList.remove("pitch__bracket--placing"));
@@ -252,8 +258,11 @@ export function renderPitch(root, board, viewWeek, handlers) {
   markChange(root, pool, before, season.probability);
 }
 
-/** The week each field's bracket was last placed on. */
+/** Where each field's bracket was last placed: the week, on the strip it was placed in (placeOf). */
 const viewing = new WeakMap();
+
+/** A week on a strip of weeks, as one comparable value. */
+const placeOf = (weeks, week) => `${weeks.join(",")}@${week}`;
 
 /** The scroll each field owes its next frame (bringIntoView). */
 const scrolls = new WeakMap();
@@ -284,7 +293,13 @@ export function markViewing(root, week, { behavior = "smooth" } = {}) {
   track.style.setProperty("--yard", String(Math.max(index, 0)));
   track.classList.toggle("pitch__track--off-field", index === -1);
   field.dataset.week = String(week);
-  viewing.set(root, week);
+  viewing.set(
+    root,
+    placeOf(
+      yards.map((yard) => Number(yard.dataset.yard)),
+      week,
+    ),
+  );
   bringIntoView(root, week, behavior);
 }
 

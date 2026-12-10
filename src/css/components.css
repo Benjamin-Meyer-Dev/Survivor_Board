@@ -1076,6 +1076,18 @@ button.league-bar__face[aria-expanded="true"] {
   white-space: nowrap;
 }
 
+/* The pools a league can add: up to three names as long as "College winners",
+   which do not share one phone row, so they take two to a row and one left on
+   its own spans it. */
+.settings__choices--pools {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings__choices--pools > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .settings__week {
   min-height: 38px;
   border: 1px solid var(--line);

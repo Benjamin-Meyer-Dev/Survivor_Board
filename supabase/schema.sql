@@ -4,8 +4,9 @@
 -- what its picks have to do (win or lose). A league is every row that shares a
 -- code: one code, one name, one set of members, and a board for each pool it
 -- was made with, so an NFL winners pool, an NFL losers pool and a college pool
--- can go to the same people as one link. Which pools a league runs is fixed
--- when it is made. Each row holds its pool's whole shared board as JSON: the
+-- can go to the same people as one link. A pool can be added to a league that
+-- is already running (one more row under its code) or taken out of it. Each
+-- row holds its pool's whole shared board as JSON: the
 -- picks, the locks, the rules it runs on and who is in it. Realtime pushes a
 -- row to every open device on change, which is what makes everyone in a league
 -- see the same board.
