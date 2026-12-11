@@ -1,6 +1,6 @@
 {
   "$comment": "Written by .github/workflows/refresh-odds.yml. Never edit by hand - your change will be overwritten on the next run. Line keys are \"<week>|<team>\", so a market line is found for any team, not just the two the plan names. Same keys in `results`, which is W/L and is what the board marks a locked pick from, and in `scores`, which is the signed margin and is what the rating fit in form.json learns from.",
-  "updatedAt": "2026-12-10T14:00:30Z",
+  "updatedAt": "2026-12-11T14:00:29Z",
   "currentWeek": 13,
   "lines": {
     "1|South Carolina": {
@@ -7626,7 +7626,7 @@
       "capped": 0,
       "opened": 2.5,
       "openedAt": "2026-11-21T14:00:52Z",
-      "updatedAt": "2026-12-10T14:00:30Z",
+      "updatedAt": "2026-12-11T14:00:29Z",
       "kickoff": "2026-12-23T01:30:00Z"
     },
     "13|Arizona State": {
@@ -7641,7 +7641,7 @@
       "capped": 0,
       "opened": 2.5,
       "openedAt": "2026-11-21T14:00:52Z",
-      "updatedAt": "2026-12-10T14:00:30Z",
+      "updatedAt": "2026-12-11T14:00:29Z",
       "kickoff": "2026-12-23T01:30:00Z"
     },
     "13|Wisconsin": {
@@ -8078,6 +8078,36 @@
       "openedAt": "2026-11-22T14:00:23Z",
       "updatedAt": "2026-11-27T14:00:41Z",
       "kickoff": "2026-11-28T19:00:00Z"
+    },
+    "13|Virginia Tech": {
+      "spread": -3.5,
+      "total": 50.5,
+      "source": "market",
+      "winProb": 0.5937,
+      "moneyline": -155,
+      "moneylineProb": 0.5869,
+      "books": 8,
+      "moneylineBooks": 5,
+      "capped": 0,
+      "opened": -3.5,
+      "openedAt": "2026-12-11T14:00:29Z",
+      "updatedAt": "2026-12-11T14:00:29Z",
+      "kickoff": "2026-12-28T19:00:00Z"
+    },
+    "13|Virginia": {
+      "spread": -3.5,
+      "total": 50.5,
+      "source": "market",
+      "winProb": 0.5937,
+      "moneyline": -155,
+      "moneylineProb": 0.5869,
+      "books": 8,
+      "moneylineBooks": 5,
+      "capped": 0,
+      "opened": -3.5,
+      "openedAt": "2026-12-11T14:00:29Z",
+      "updatedAt": "2026-12-11T14:00:29Z",
+      "kickoff": "2026-12-28T19:00:00Z"
     }
   },
   "results": {
