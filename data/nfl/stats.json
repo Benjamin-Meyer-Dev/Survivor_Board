@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from nflverse weekly team statistics. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-12-13T14:00:22Z",
+  "updatedAt": "2026-12-14T14:00:24Z",
   "source": "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_2026.csv",
   "season": 2026,
   "games": {
@@ -4271,6 +4271,292 @@
       "passingEpa": -10.83,
       "rushingEpa": -4.66,
       "cpoe": -18.5178902931511
+    },
+    "14|Falcons": {
+      "opponent": "Browns",
+      "margin": -10.39,
+      "offense": 3.18,
+      "defense": -13.57,
+      "offensePerPlay": 0.064,
+      "defensePerPlay": -0.188,
+      "passingEpa": 3.98,
+      "rushingEpa": -0.8,
+      "cpoe": -8.19150224710122
+    },
+    "14|Ravens": {
+      "opponent": "Buccaneers",
+      "margin": 0.94,
+      "offense": 9.63,
+      "defense": -8.69,
+      "offensePerPlay": 0.182,
+      "defensePerPlay": -0.117,
+      "passingEpa": 9.7,
+      "rushingEpa": -0.06,
+      "cpoe": 2.45851596881603
+    },
+    "14|Bills": {
+      "opponent": "Packers",
+      "margin": -1.33,
+      "offense": 16.12,
+      "defense": -17.45,
+      "offensePerPlay": 0.26,
+      "defensePerPlay": -0.286,
+      "passingEpa": 17.97,
+      "rushingEpa": -1.85,
+      "cpoe": 17.2250347607064
+    },
+    "14|Panthers": {
+      "opponent": "Saints",
+      "margin": 15.99,
+      "offense": 22.84,
+      "defense": -6.85,
+      "offensePerPlay": 0.309,
+      "defensePerPlay": -0.122,
+      "passingEpa": 13.82,
+      "rushingEpa": 9.02,
+      "cpoe": 12.3215031007241
+    },
+    "14|Bears": {
+      "opponent": "Dolphins",
+      "margin": 3.95,
+      "offense": 0.05,
+      "defense": 3.9,
+      "offensePerPlay": 0.001,
+      "defensePerPlay": 0.051,
+      "passingEpa": 0.5,
+      "rushingEpa": -0.45,
+      "cpoe": -8.75812937384066
+    },
+    "14|Bengals": {
+      "opponent": "Chiefs",
+      "margin": -0.86,
+      "offense": -1.86,
+      "defense": 1,
+      "offensePerPlay": -0.029,
+      "defensePerPlay": 0.017,
+      "passingEpa": -1.23,
+      "rushingEpa": -0.63,
+      "cpoe": 3.59635960172724
+    },
+    "14|Browns": {
+      "opponent": "Falcons",
+      "margin": 10.39,
+      "offense": 13.57,
+      "defense": -3.18,
+      "offensePerPlay": 0.188,
+      "defensePerPlay": -0.064,
+      "passingEpa": 10.26,
+      "rushingEpa": 3.31,
+      "cpoe": 22.1245500259101
+    },
+    "14|Broncos": {
+      "opponent": "Jets",
+      "margin": 7.7,
+      "offense": -0.29,
+      "defense": 7.99,
+      "offensePerPlay": -0.005,
+      "defensePerPlay": 0.114,
+      "passingEpa": 3.01,
+      "rushingEpa": -3.3,
+      "cpoe": 6.91183742248651
+    },
+    "14|Lions": {
+      "opponent": "Titans",
+      "margin": -0.33,
+      "offense": 8.17,
+      "defense": -8.5,
+      "offensePerPlay": 0.126,
+      "defensePerPlay": -0.125,
+      "passingEpa": 10.34,
+      "rushingEpa": -2.17,
+      "cpoe": 5.58758070974639
+    },
+    "14|Packers": {
+      "opponent": "Bills",
+      "margin": 1.33,
+      "offense": 17.45,
+      "defense": -16.12,
+      "offensePerPlay": 0.286,
+      "defensePerPlay": -0.26,
+      "passingEpa": 12.28,
+      "rushingEpa": 5.17,
+      "cpoe": 4.18787905148097
+    },
+    "14|Texans": {
+      "opponent": "Commanders",
+      "margin": -8.09,
+      "offense": -2.38,
+      "defense": -5.7,
+      "offensePerPlay": -0.03,
+      "defensePerPlay": -0.102,
+      "passingEpa": 1.62,
+      "rushingEpa": -4.01,
+      "cpoe": 1.25018096700007
+    },
+    "14|Colts": {
+      "opponent": "Eagles",
+      "margin": 33.46,
+      "offense": 14.8,
+      "defense": 18.65,
+      "offensePerPlay": 0.192,
+      "defensePerPlay": 0.415,
+      "passingEpa": 8.96,
+      "rushingEpa": 5.85,
+      "cpoe": -0.0551312168439229
+    },
+    "14|Chiefs": {
+      "opponent": "Bengals",
+      "margin": 0.86,
+      "offense": -1,
+      "defense": 1.86,
+      "offensePerPlay": -0.017,
+      "defensePerPlay": 0.029,
+      "passingEpa": -3.11,
+      "rushingEpa": 2.11,
+      "cpoe": 0.016066720408778
+    },
+    "14|Rams": {
+      "opponent": "49ers",
+      "margin": -15.33,
+      "offense": -5.22,
+      "defense": -10.11,
+      "offensePerPlay": -0.093,
+      "defensePerPlay": -0.166,
+      "passingEpa": -5.43,
+      "rushingEpa": 0.22,
+      "cpoe": -5.64250472713919
+    },
+    "14|Chargers": {
+      "opponent": "Raiders",
+      "margin": 20.1,
+      "offense": 14.45,
+      "defense": 5.65,
+      "offensePerPlay": 0.263,
+      "defensePerPlay": 0.071,
+      "passingEpa": 8.48,
+      "rushingEpa": 5.97,
+      "cpoe": 10.1775048971176
+    },
+    "14|Raiders": {
+      "opponent": "Chargers",
+      "margin": -20.1,
+      "offense": -5.65,
+      "defense": -14.45,
+      "offensePerPlay": -0.071,
+      "defensePerPlay": -0.263,
+      "passingEpa": -2.85,
+      "rushingEpa": -2.8,
+      "cpoe": -16.1865248236545
+    },
+    "14|Dolphins": {
+      "opponent": "Bears",
+      "margin": -3.95,
+      "offense": -3.9,
+      "defense": -0.05,
+      "offensePerPlay": -0.051,
+      "defensePerPlay": -0.001,
+      "passingEpa": -0.6,
+      "rushingEpa": -3.29,
+      "cpoe": -4.75282042454451
+    },
+    "14|Saints": {
+      "opponent": "Panthers",
+      "margin": -15.99,
+      "offense": 6.85,
+      "defense": -22.84,
+      "offensePerPlay": 0.122,
+      "defensePerPlay": -0.309,
+      "passingEpa": 6.6,
+      "rushingEpa": 0.25,
+      "cpoe": 7.6913440769369
+    },
+    "14|Giants": {
+      "opponent": "Seahawks",
+      "margin": -22.65,
+      "offense": -9.34,
+      "defense": -13.31,
+      "offensePerPlay": -0.153,
+      "defensePerPlay": -0.261,
+      "passingEpa": -9.3,
+      "rushingEpa": -0.04,
+      "cpoe": -2.82483599309264
+    },
+    "14|Jets": {
+      "opponent": "Broncos",
+      "margin": -7.7,
+      "offense": -7.99,
+      "defense": 0.29,
+      "offensePerPlay": -0.114,
+      "defensePerPlay": 0.005,
+      "passingEpa": -7.98,
+      "rushingEpa": -0.01,
+      "cpoe": -11.2470856622646
+    },
+    "14|Eagles": {
+      "opponent": "Colts",
+      "margin": -33.46,
+      "offense": -18.65,
+      "defense": -14.8,
+      "offensePerPlay": -0.415,
+      "defensePerPlay": -0.192,
+      "passingEpa": -13.17,
+      "rushingEpa": -5.49,
+      "cpoe": -4.65761560660142
+    },
+    "14|Seahawks": {
+      "opponent": "Giants",
+      "margin": 22.65,
+      "offense": 13.31,
+      "defense": 9.34,
+      "offensePerPlay": 0.261,
+      "defensePerPlay": 0.153,
+      "passingEpa": 15.42,
+      "rushingEpa": -2.12,
+      "cpoe": 13.5323524475098
+    },
+    "14|49ers": {
+      "opponent": "Rams",
+      "margin": 15.33,
+      "offense": 10.11,
+      "defense": 5.22,
+      "offensePerPlay": 0.166,
+      "defensePerPlay": 0.093,
+      "passingEpa": 7.91,
+      "rushingEpa": 2.2,
+      "cpoe": 5.15951072728192
+    },
+    "14|Buccaneers": {
+      "opponent": "Ravens",
+      "margin": -0.94,
+      "offense": 8.69,
+      "defense": -9.63,
+      "offensePerPlay": 0.117,
+      "defensePerPlay": -0.182,
+      "passingEpa": 9.31,
+      "rushingEpa": -0.62,
+      "cpoe": 12.3014843048051
+    },
+    "14|Titans": {
+      "opponent": "Lions",
+      "margin": 0.33,
+      "offense": 8.5,
+      "defense": -8.17,
+      "offensePerPlay": 0.125,
+      "defensePerPlay": -0.126,
+      "passingEpa": 4.43,
+      "rushingEpa": 4.07,
+      "cpoe": 4.23098023121174
+    },
+    "14|Commanders": {
+      "opponent": "Texans",
+      "margin": 8.09,
+      "offense": 5.7,
+      "defense": 2.38,
+      "offensePerPlay": 0.102,
+      "defensePerPlay": 0.03,
+      "passingEpa": -5.24,
+      "rushingEpa": 10.94,
+      "cpoe": -2.2963788579492
     }
   }
 }
