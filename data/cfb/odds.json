@@ -1,6 +1,6 @@
 {
   "$comment": "Written by .github/workflows/refresh-odds.yml. Never edit by hand - your change will be overwritten on the next run. Line keys are \"<week>|<team>\", so a market line is found for any team, not just the two the plan names. Same keys in `results`, which is W/L and is what the board marks a locked pick from, and in `scores`, which is the signed margin and is what the rating fit in form.json learns from.",
-  "updatedAt": "2026-12-19T14:01:12Z",
+  "updatedAt": "2026-12-20T14:01:01Z",
   "currentWeek": 14,
   "lines": {
     "1|South Carolina": {
@@ -8814,7 +8814,13 @@
     "13|Houston": "W",
     "13|Baylor": "L",
     "14|BYU": "W",
-    "14|Indiana": "L"
+    "14|Indiana": "L",
+    "14|Tennessee": "L",
+    "14|Iowa": "W",
+    "14|Texas": "W",
+    "14|Boise State": "L",
+    "14|Miami": "W",
+    "14|Texas Tech": "L"
   },
   "scores": {
     "1|Rutgers": -16,
@@ -9400,7 +9406,13 @@
     "13|Houston": 3,
     "13|Baylor": -3,
     "14|BYU": 10,
-    "14|Indiana": -10
+    "14|Indiana": -10,
+    "14|Tennessee": -1,
+    "14|Iowa": 1,
+    "14|Texas": 26,
+    "14|Boise State": -26,
+    "14|Miami": 2,
+    "14|Texas Tech": -2
   },
   "playoffs": {
     "$comment": "The College Football Playoff as the committee drew it on Selection Day, seeds one to twelve, kept by hand: bowl games share the playoff's dates, so the feed alone cannot tell a playoff game from one. The refresh job finds each round's games among the pairs this bracket allows.",
@@ -9436,17 +9448,45 @@
           "home": "Miami",
           "away": "Texas Tech"
         }
+      ],
+      "15": [
+        {
+          "home": "Utah",
+          "away": "Miami",
+          "neutral": true
+        },
+        {
+          "home": "Notre Dame",
+          "away": "Iowa",
+          "neutral": true
+        },
+        {
+          "home": "Georgia",
+          "away": "BYU",
+          "neutral": true
+        },
+        {
+          "home": "Wake Forest",
+          "away": "Texas",
+          "neutral": true
+        }
       ]
     }
   },
-  "flags": [],
+  "flags": [
+    {
+      "week": 14,
+      "kind": "recommendation",
+      "message": "Recommendation moved in 2 week(s): wk14 ; wk15 Notre Dame"
+    }
+  ],
   "recommendation": {
     "picks": {
-      "14": [
-        "Texas"
+      "15": [
+        "Notre Dame"
       ]
     },
-    "pathProbability": 0.150899,
+    "pathProbability": 0.137409,
     "frontier": null
   }
 }

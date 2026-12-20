@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from nflverse weekly team statistics. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-12-19T14:01:11Z",
+  "updatedAt": "2026-12-20T14:01:00Z",
   "source": "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_2026.csv",
   "season": 2026,
   "games": {
@@ -4601,6 +4601,50 @@
       "passingEpa": 8.18,
       "rushingEpa": -1.44,
       "cpoe": 5.11367808688771
+    },
+    "15|Bills": {
+      "opponent": "Bears",
+      "margin": 0.83,
+      "offense": 15.87,
+      "defense": -15.05,
+      "offensePerPlay": 0.265,
+      "defensePerPlay": -0.235,
+      "passingEpa": 12.45,
+      "rushingEpa": 3.42,
+      "cpoe": 1.95828113290999
+    },
+    "15|Bears": {
+      "opponent": "Bills",
+      "margin": -0.83,
+      "offense": 15.05,
+      "defense": -15.87,
+      "offensePerPlay": 0.235,
+      "defensePerPlay": -0.265,
+      "passingEpa": 9.17,
+      "rushingEpa": 5.87,
+      "cpoe": 19.0884861163795
+    },
+    "15|Eagles": {
+      "opponent": "Seahawks",
+      "margin": -5.34,
+      "offense": 4.23,
+      "defense": -9.58,
+      "offensePerPlay": 0.071,
+      "defensePerPlay": -0.168,
+      "passingEpa": 4.57,
+      "rushingEpa": -0.33,
+      "cpoe": 1.37420411293323
+    },
+    "15|Seahawks": {
+      "opponent": "Eagles",
+      "margin": 5.34,
+      "offense": 9.58,
+      "defense": -4.23,
+      "offensePerPlay": 0.168,
+      "defensePerPlay": -0.071,
+      "passingEpa": 7.52,
+      "rushingEpa": 2.06,
+      "cpoe": 10.8298351722104
     }
   }
 }

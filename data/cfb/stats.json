@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from CollegeFootballData game PPA. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-12-19T14:01:13Z",
+  "updatedAt": "2026-12-20T14:01:01Z",
   "source": "https://api.collegefootballdata.com/ppa/games",
   "season": 2026,
   "games": {
@@ -13171,6 +13171,166 @@
       "defensePerPlay": 0.12,
       "passingPerPlay": -0.3,
       "rushingPerPlay": 0.08
+    },
+    "14|Boise State": {
+      "opponent": "San Diego State",
+      "margin": 11.9,
+      "offensePerPlay": 0.14,
+      "defensePerPlay": 0.03,
+      "passingPerPlay": 0.1,
+      "rushingPerPlay": 0.16
+    },
+    "14|Buffalo": {
+      "opponent": "Toledo",
+      "margin": -16.1,
+      "offensePerPlay": -0.24,
+      "defensePerPlay": 0.01,
+      "passingPerPlay": -0.15,
+      "rushingPerPlay": -0.24
+    },
+    "14|Georgia": {
+      "opponent": "Texas",
+      "margin": 28,
+      "offensePerPlay": 0.11,
+      "defensePerPlay": 0.29,
+      "passingPerPlay": 0.45,
+      "rushingPerPlay": -0.11
+    },
+    "14|Georgia Southern": {
+      "opponent": "Louisiana Tech",
+      "margin": 32.9,
+      "offensePerPlay": 0.37,
+      "defensePerPlay": 0.1,
+      "passingPerPlay": 0.32,
+      "rushingPerPlay": 0.45
+    },
+    "14|Indiana": {
+      "opponent": "UCLA",
+      "margin": 7.7,
+      "offensePerPlay": 0.09,
+      "defensePerPlay": 0.02,
+      "passingPerPlay": 0.26,
+      "rushingPerPlay": 0.04
+    },
+    "14|Jacksonville State": {
+      "opponent": "Liberty",
+      "margin": 16.1,
+      "offensePerPlay": 0.28,
+      "defensePerPlay": -0.05,
+      "passingPerPlay": 0.19,
+      "rushingPerPlay": 0.37
+    },
+    "14|Liberty": {
+      "opponent": "Jacksonville State",
+      "margin": -16.1,
+      "offensePerPlay": 0.05,
+      "defensePerPlay": -0.28,
+      "passingPerPlay": -0.28,
+      "rushingPerPlay": 0.28
+    },
+    "14|Louisiana Tech": {
+      "opponent": "Georgia Southern",
+      "margin": -32.9,
+      "offensePerPlay": -0.1,
+      "defensePerPlay": -0.37,
+      "passingPerPlay": -0.12,
+      "rushingPerPlay": 0.12
+    },
+    "14|Miami": {
+      "opponent": "Wake Forest",
+      "margin": -7,
+      "offensePerPlay": 0.24,
+      "defensePerPlay": -0.34,
+      "passingPerPlay": 0.45,
+      "rushingPerPlay": 0.03
+    },
+    "14|New Mexico": {
+      "opponent": "North Dakota State",
+      "margin": -0.7,
+      "offensePerPlay": -0.05,
+      "defensePerPlay": 0.04,
+      "passingPerPlay": 0.19,
+      "rushingPerPlay": -0.32
+    },
+    "14|North Dakota State": {
+      "opponent": "New Mexico",
+      "margin": 0.7,
+      "offensePerPlay": -0.04,
+      "defensePerPlay": 0.05,
+      "passingPerPlay": -0.25,
+      "rushingPerPlay": 0.31
+    },
+    "14|North Texas": {
+      "opponent": "UTSA",
+      "margin": 4.2,
+      "offensePerPlay": 0.08,
+      "defensePerPlay": -0.02,
+      "passingPerPlay": 0.23,
+      "rushingPerPlay": -0.02
+    },
+    "14|San Diego State": {
+      "opponent": "Boise State",
+      "margin": -11.9,
+      "offensePerPlay": -0.03,
+      "defensePerPlay": -0.14,
+      "passingPerPlay": -0.11,
+      "rushingPerPlay": 0.1
+    },
+    "14|Texas": {
+      "opponent": "Georgia",
+      "margin": -28,
+      "offensePerPlay": -0.29,
+      "defensePerPlay": -0.11,
+      "passingPerPlay": -0.2,
+      "rushingPerPlay": -0.04
+    },
+    "14|Texas Tech": {
+      "opponent": "Utah",
+      "margin": 1.4,
+      "offensePerPlay": 0.2,
+      "defensePerPlay": -0.18,
+      "passingPerPlay": 0.21,
+      "rushingPerPlay": 0.18
+    },
+    "14|Toledo": {
+      "opponent": "Buffalo",
+      "margin": 16.1,
+      "offensePerPlay": -0.01,
+      "defensePerPlay": 0.24,
+      "passingPerPlay": 0.26,
+      "rushingPerPlay": -0.06
+    },
+    "14|UCLA": {
+      "opponent": "Indiana",
+      "margin": -7.7,
+      "offensePerPlay": -0.02,
+      "defensePerPlay": -0.09,
+      "passingPerPlay": 0.08,
+      "rushingPerPlay": -0.02
+    },
+    "14|Utah": {
+      "opponent": "Texas Tech",
+      "margin": -1.4,
+      "offensePerPlay": 0.18,
+      "defensePerPlay": -0.2,
+      "passingPerPlay": 0.32,
+      "rushingPerPlay": -0.01
+    },
+    "14|UTSA": {
+      "opponent": "North Texas",
+      "margin": -4.2,
+      "offensePerPlay": 0.02,
+      "defensePerPlay": -0.08,
+      "passingPerPlay": 0.21,
+      "rushingPerPlay": -0.12
+    },
+    "14|Wake Forest": {
+      "opponent": "Miami",
+      "margin": 7,
+      "offensePerPlay": 0.34,
+      "defensePerPlay": -0.24,
+      "passingPerPlay": 0.47,
+      "rushingPerPlay": 0.17
     }
   }
 }
