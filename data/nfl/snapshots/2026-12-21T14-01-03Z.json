@@ -1,0 +1,159 @@
+{
+  "$comment": "One run's lines, written by scripts/refresh-odds.mjs and never rewritten. Read by scripts/backtest.mjs to score what the board showed against what happened.",
+  "at": "2026-12-21T14:01:03Z",
+  "week": 15,
+  "lines": {
+    "15|Chiefs": {
+      "spread": -10.5,
+      "total": 37,
+      "source": "market",
+      "winProb": 0.8277,
+      "moneyline": -625,
+      "moneylineProb": 0.8296,
+      "books": 9,
+      "moneylineBooks": 9,
+      "capped": 0,
+      "opened": -10.5,
+      "openedAt": "2026-12-15T14:00:33Z",
+      "updatedAt": "2026-12-21T14:01:03Z",
+      "kickoff": "2026-12-22T01:15:00Z"
+    },
+    "15|Patriots": {
+      "spread": 10.5,
+      "total": 37,
+      "source": "market",
+      "winProb": 0.1723,
+      "moneyline": 466,
+      "moneylineProb": 0.1704,
+      "books": 9,
+      "moneylineBooks": 9,
+      "capped": 0,
+      "opened": 10.5,
+      "openedAt": "2026-12-15T14:00:33Z",
+      "updatedAt": "2026-12-21T14:01:03Z",
+      "kickoff": "2026-12-22T01:15:00Z"
+    }
+  },
+  "form": {
+    "updatedAt": "2026-12-21T14:01:03Z",
+    "ratings": {
+      "49ers": 88.15,
+      "Bears": 86.02,
+      "Bengals": 81.97,
+      "Bills": 87.12,
+      "Broncos": 82.94,
+      "Browns": 77.61,
+      "Buccaneers": 78.62,
+      "Cardinals": 70.64,
+      "Chargers": 75.61,
+      "Chiefs": 87.2,
+      "Colts": 75.5,
+      "Commanders": 78.01,
+      "Cowboys": 80.57,
+      "Dolphins": 70.92,
+      "Eagles": 73.48,
+      "Falcons": 76.49,
+      "Giants": 78.68,
+      "Jaguars": 85.58,
+      "Jets": 78.02,
+      "Lions": 83.12,
+      "Packers": 83.57,
+      "Panthers": 81.53,
+      "Patriots": 79.92,
+      "Raiders": 74.6,
+      "Rams": 82.98,
+      "Ravens": 79.02,
+      "Saints": 77.17,
+      "Seahawks": 86.97,
+      "Steelers": 79.26,
+      "Texans": 82.63,
+      "Titans": 74.73,
+      "Vikings": 83.28
+    }
+  },
+  "recommendation": {
+    "picks": {
+      "15": [
+        "Chiefs"
+      ],
+      "16": [
+        "Saints"
+      ],
+      "17": [
+        "Bills"
+      ],
+      "18": [
+        "49ers"
+      ]
+    },
+    "pathProbability": 0.516949,
+    "frontier": {
+      "week": 15,
+      "scenarios": 128,
+      "pool": {
+        "mode": "safest",
+        "source": "implied",
+        "floor": 0.7,
+        "covered": false
+      },
+      "candidates": [
+        {
+          "teams": [
+            "Chiefs"
+          ],
+          "weekWinProb": 0.8277,
+          "season": 0.516949,
+          "scenarioMean": 0.555464,
+          "robust": 1,
+          "seasonCost": 0,
+          "scenarioCost": 0,
+          "leverage": 1.014,
+          "equity": 0.563444,
+          "chosen": true
+        },
+        {
+          "teams": [
+            "Steelers"
+          ],
+          "weekWinProb": 0.585,
+          "season": 0.374265,
+          "scenarioMean": 0.402168,
+          "robust": 0,
+          "seasonCost": 0.276,
+          "scenarioCost": 0.276,
+          "leverage": 1.204,
+          "equity": 0.484165,
+          "chosen": false
+        },
+        {
+          "teams": [
+            "Ravens"
+          ],
+          "weekWinProb": 0.415,
+          "season": 0.265504,
+          "scenarioMean": 0.285231,
+          "robust": 0,
+          "seasonCost": 0.4864,
+          "scenarioCost": 0.4865,
+          "leverage": 1.245,
+          "equity": 0.355151,
+          "chosen": false
+        },
+        {
+          "teams": [
+            "Patriots"
+          ],
+          "weekWinProb": 0.1723,
+          "season": 0.110232,
+          "scenarioMean": 0.118451,
+          "robust": 0,
+          "seasonCost": 0.7868,
+          "scenarioCost": 0.7868,
+          "leverage": 53.074,
+          "equity": 6.28661,
+          "chosen": false
+        }
+      ]
+    }
+  }
+}
