@@ -1,7 +1,7 @@
 {
   "$comment": "Written by .github/workflows/refresh-odds.yml. Never edit by hand - your change will be overwritten on the next run. Line keys are \"<week>|<team>\", so a market line is found for any team, not just the two the plan names. Same keys in `results`, which is W/L and is what the board marks a locked pick from, and in `scores`, which is the signed margin and is what the rating fit in form.json learns from.",
-  "updatedAt": "2026-12-24T14:01:01Z",
-  "currentWeek": 14,
+  "updatedAt": "2026-12-25T14:01:03Z",
+  "currentWeek": 15,
   "lines": {
     "1|South Carolina": {
       "spread": -36,
@@ -8228,6 +8228,126 @@
       "openedAt": "2026-12-13T14:00:22Z",
       "updatedAt": "2026-12-19T14:01:12Z",
       "kickoff": "2026-12-20T00:30:00Z"
+    },
+    "15|Utah": {
+      "spread": 1,
+      "total": 59.5,
+      "source": "market",
+      "winProb": 0.4758,
+      "moneyline": -102,
+      "moneylineProb": 0.4831,
+      "books": 7,
+      "moneylineBooks": 7,
+      "capped": 0,
+      "opened": 1,
+      "openedAt": "2026-12-25T14:01:03Z",
+      "updatedAt": "2026-12-25T14:01:03Z",
+      "kickoff": "2026-12-31T00:30:00Z"
+    },
+    "15|Miami": {
+      "spread": -1,
+      "total": 59.5,
+      "source": "market",
+      "winProb": 0.5242,
+      "moneyline": -118,
+      "moneylineProb": 0.5169,
+      "books": 7,
+      "moneylineBooks": 7,
+      "capped": 0,
+      "opened": -1,
+      "openedAt": "2026-12-25T14:01:03Z",
+      "updatedAt": "2026-12-25T14:01:03Z",
+      "kickoff": "2026-12-31T00:30:00Z"
+    },
+    "15|Notre Dame": {
+      "spread": -10,
+      "total": 43.5,
+      "source": "market",
+      "winProb": 0.7604,
+      "moneyline": -385,
+      "moneylineProb": 0.7669,
+      "books": 8,
+      "moneylineBooks": 8,
+      "capped": 0,
+      "opened": -10,
+      "openedAt": "2026-12-25T14:01:03Z",
+      "updatedAt": "2026-12-25T14:01:03Z",
+      "kickoff": "2027-01-01T17:00:00Z"
+    },
+    "15|Iowa": {
+      "spread": 10,
+      "total": 43.5,
+      "source": "market",
+      "winProb": 0.2396,
+      "moneyline": 309,
+      "moneylineProb": 0.2331,
+      "books": 8,
+      "moneylineBooks": 8,
+      "capped": 0,
+      "opened": 10,
+      "openedAt": "2026-12-25T14:01:03Z",
+      "updatedAt": "2026-12-25T14:01:03Z",
+      "kickoff": "2027-01-01T17:00:00Z"
+    },
+    "15|Georgia": {
+      "spread": -17,
+      "total": 49.5,
+      "source": "market",
+      "winProb": 0.8746,
+      "moneyline": -900,
+      "moneylineProb": 0.8684,
+      "books": 8,
+      "moneylineBooks": 8,
+      "capped": 0,
+      "opened": -17,
+      "openedAt": "2026-12-25T14:01:03Z",
+      "updatedAt": "2026-12-25T14:01:03Z",
+      "kickoff": "2027-01-01T21:00:00Z"
+    },
+    "15|BYU": {
+      "spread": 17,
+      "total": 49.5,
+      "source": "market",
+      "winProb": 0.1254,
+      "moneyline": 619,
+      "moneylineProb": 0.1316,
+      "books": 8,
+      "moneylineBooks": 8,
+      "capped": 0,
+      "opened": 17,
+      "openedAt": "2026-12-25T14:01:03Z",
+      "updatedAt": "2026-12-25T14:01:03Z",
+      "kickoff": "2027-01-01T21:00:00Z"
+    },
+    "15|Wake Forest": {
+      "spread": 3,
+      "total": 51.5,
+      "source": "market",
+      "winProb": 0.4097,
+      "moneyline": 142,
+      "moneylineProb": 0.3976,
+      "books": 8,
+      "moneylineBooks": 8,
+      "capped": 0,
+      "opened": 3,
+      "openedAt": "2026-12-25T14:01:03Z",
+      "updatedAt": "2026-12-25T14:01:03Z",
+      "kickoff": "2027-01-02T01:00:00Z"
+    },
+    "15|Texas": {
+      "spread": -3,
+      "total": 51.5,
+      "source": "market",
+      "winProb": 0.5903,
+      "moneyline": -165.5,
+      "moneylineProb": 0.6024,
+      "books": 8,
+      "moneylineBooks": 8,
+      "capped": 0,
+      "opened": -3,
+      "openedAt": "2026-12-25T14:01:03Z",
+      "updatedAt": "2026-12-25T14:01:03Z",
+      "kickoff": "2027-01-02T01:00:00Z"
     }
   },
   "results": {
@@ -9480,7 +9600,7 @@
         "Notre Dame"
       ]
     },
-    "pathProbability": 0.137409,
+    "pathProbability": 0.141357,
     "frontier": null
   }
 }

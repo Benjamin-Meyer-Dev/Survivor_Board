@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from nflverse weekly team statistics. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-12-24T14:01:00Z",
+  "updatedAt": "2026-12-25T14:01:02Z",
   "source": "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_2026.csv",
   "season": 2026,
   "games": {
@@ -4931,6 +4931,28 @@
       "passingEpa": 8.82,
       "rushingEpa": -6.88,
       "cpoe": 3.17202482904707
+    },
+    "16|Texans": {
+      "opponent": "Eagles",
+      "margin": 10.18,
+      "offense": -4.09,
+      "defense": 14.27,
+      "offensePerPlay": -0.063,
+      "defensePerPlay": 0.25,
+      "passingEpa": -1.46,
+      "rushingEpa": -2.62,
+      "cpoe": -2.69263088703156
+    },
+    "16|Eagles": {
+      "opponent": "Texans",
+      "margin": -10.18,
+      "offense": -14.27,
+      "defense": 4.09,
+      "offensePerPlay": -0.25,
+      "defensePerPlay": 0.063,
+      "passingEpa": -10.94,
+      "rushingEpa": -3.33,
+      "cpoe": -8.6293425410986
     }
   }
 }
