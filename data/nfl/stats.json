@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from nflverse weekly team statistics. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-12-25T14:01:02Z",
+  "updatedAt": "2026-12-26T14:00:47Z",
   "source": "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_2026.csv",
   "season": 2026,
   "games": {
@@ -4953,6 +4953,72 @@
       "passingEpa": -10.94,
       "rushingEpa": -3.33,
       "cpoe": -8.6293425410986
+    },
+    "16|Bills": {
+      "opponent": "Broncos",
+      "margin": 9.32,
+      "offense": 14.14,
+      "defense": -4.82,
+      "offensePerPlay": 0.217,
+      "defensePerPlay": -0.073,
+      "passingEpa": 13.56,
+      "rushingEpa": 0.58,
+      "cpoe": 4.79246446409741
+    },
+    "16|Bears": {
+      "opponent": "Packers",
+      "margin": -2.93,
+      "offense": -2.13,
+      "defense": -0.8,
+      "offensePerPlay": -0.031,
+      "defensePerPlay": -0.014,
+      "passingEpa": -4.1,
+      "rushingEpa": 1.97,
+      "cpoe": 7.82416706735438
+    },
+    "16|Broncos": {
+      "opponent": "Bills",
+      "margin": -9.32,
+      "offense": 4.82,
+      "defense": -14.14,
+      "offensePerPlay": 0.073,
+      "defensePerPlay": -0.217,
+      "passingEpa": 4.54,
+      "rushingEpa": 0.28,
+      "cpoe": -0.794709699098454
+    },
+    "16|Packers": {
+      "opponent": "Bears",
+      "margin": 2.93,
+      "offense": 0.8,
+      "defense": 2.13,
+      "offensePerPlay": 0.014,
+      "defensePerPlay": 0.031,
+      "passingEpa": 4.97,
+      "rushingEpa": -4.17,
+      "cpoe": 1.46206332104547
+    },
+    "16|Rams": {
+      "opponent": "Seahawks",
+      "margin": -6.74,
+      "offense": -5.79,
+      "defense": -0.95,
+      "offensePerPlay": -0.098,
+      "defensePerPlay": -0.016,
+      "passingEpa": -6.48,
+      "rushingEpa": 0.69,
+      "cpoe": -6.0364579683856
+    },
+    "16|Seahawks": {
+      "opponent": "Rams",
+      "margin": 6.74,
+      "offense": 0.95,
+      "defense": 5.79,
+      "offensePerPlay": 0.016,
+      "defensePerPlay": 0.098,
+      "passingEpa": 3,
+      "rushingEpa": -2.05,
+      "cpoe": 13.3031018402265
     }
   }
 }
