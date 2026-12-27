@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from nflverse weekly team statistics. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-12-26T14:00:47Z",
+  "updatedAt": "2026-12-27T14:00:43Z",
   "source": "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_2026.csv",
   "season": 2026,
   "games": {
@@ -5019,6 +5019,50 @@
       "passingEpa": 3,
       "rushingEpa": -2.05,
       "cpoe": 13.3031018402265
+    },
+    "16|Bengals": {
+      "opponent": "Colts",
+      "margin": 14.64,
+      "offense": 8.62,
+      "defense": 6.02,
+      "offensePerPlay": 0.149,
+      "defensePerPlay": 0.093,
+      "passingEpa": 5.87,
+      "rushingEpa": 2.75,
+      "cpoe": 12.8377997062423
+    },
+    "16|Colts": {
+      "opponent": "Bengals",
+      "margin": -14.64,
+      "offense": -6.02,
+      "defense": -8.62,
+      "offensePerPlay": -0.093,
+      "defensePerPlay": -0.149,
+      "passingEpa": -9.1,
+      "rushingEpa": 3.09,
+      "cpoe": -7.87833584472537
+    },
+    "16|Vikings": {
+      "opponent": "Commanders",
+      "margin": -7.62,
+      "offense": -1.98,
+      "defense": -5.64,
+      "offensePerPlay": -0.031,
+      "defensePerPlay": -0.101,
+      "passingEpa": -2.58,
+      "rushingEpa": 0.6,
+      "cpoe": 3.68028539750311
+    },
+    "16|Commanders": {
+      "opponent": "Vikings",
+      "margin": 7.62,
+      "offense": 5.64,
+      "defense": 1.98,
+      "offensePerPlay": 0.101,
+      "defensePerPlay": 0.031,
+      "passingEpa": 4.61,
+      "rushingEpa": 1.03,
+      "cpoe": -3.51418952147166
     }
   }
 }
