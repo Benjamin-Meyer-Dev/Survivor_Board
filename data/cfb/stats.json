@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/pull-stats.mjs from CollegeFootballData game PPA. Never edit by hand. One record per team per game, keyed \"<week>|<team>\" like odds.json: `margin` is the team's offensive expected points added less its opponent's, capped, and is what the rating fit in form.json reads as an efficiency observation. The other fields say where it came from.",
-  "updatedAt": "2026-12-31T14:00:58Z",
+  "updatedAt": "2027-01-01T14:00:52Z",
   "source": "https://api.collegefootballdata.com/ppa/games",
   "season": 2026,
   "games": {
@@ -13331,6 +13331,22 @@
       "defensePerPlay": -0.24,
       "passingPerPlay": 0.47,
       "rushingPerPlay": 0.17
+    },
+    "15|Army": {
+      "opponent": "Navy",
+      "margin": 7,
+      "offensePerPlay": 0.35,
+      "defensePerPlay": -0.25,
+      "passingPerPlay": 1.2,
+      "rushingPerPlay": 0.27
+    },
+    "15|Navy": {
+      "opponent": "Army",
+      "margin": -7,
+      "offensePerPlay": 0.25,
+      "defensePerPlay": -0.35,
+      "passingPerPlay": 0.85,
+      "rushingPerPlay": -0.05
     }
   }
 }
