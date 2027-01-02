@@ -1,6 +1,6 @@
 {
   "$comment": "Written by .github/workflows/refresh-odds.yml. Never edit by hand - your change will be overwritten on the next run. Line keys are \"<week>|<team>\", so a market line is found for any team, not just the two the plan names. Same keys in `results`, which is W/L and is what the board marks a locked pick from, and in `scores`, which is the signed margin and is what the rating fit in form.json learns from.",
-  "updatedAt": "2027-01-01T14:00:52Z",
+  "updatedAt": "2027-01-02T14:00:21Z",
   "currentWeek": 15,
   "lines": {
     "1|South Carolina": {
@@ -8320,34 +8320,34 @@
       "kickoff": "2027-01-01T21:00:00Z"
     },
     "15|Wake Forest": {
-      "spread": 3.5,
-      "total": 44.5,
+      "spread": 3,
+      "total": 49.5,
       "source": "market",
-      "winProb": 0.3958,
-      "moneyline": 150,
+      "winProb": 0.4047,
+      "moneyline": 153.5,
       "moneylineProb": 0.3835,
       "books": 8,
       "moneylineBooks": 8,
       "capped": 0,
       "opened": 3,
       "openedAt": "2026-12-25T14:01:03Z",
-      "updatedAt": "2027-01-01T14:00:52Z",
-      "kickoff": "2027-01-02T01:00:00Z"
+      "updatedAt": "2027-01-02T14:00:21Z",
+      "kickoff": "2027-01-02T21:00:00Z"
     },
     "15|Texas": {
-      "spread": -3.5,
-      "total": 44.5,
+      "spread": -3,
+      "total": 49.5,
       "source": "market",
-      "winProb": 0.6042,
-      "moneyline": -175,
+      "winProb": 0.5953,
+      "moneyline": -180,
       "moneylineProb": 0.6165,
       "books": 8,
       "moneylineBooks": 8,
       "capped": 0,
       "opened": -3,
       "openedAt": "2026-12-25T14:01:03Z",
-      "updatedAt": "2027-01-01T14:00:52Z",
-      "kickoff": "2027-01-02T01:00:00Z"
+      "updatedAt": "2027-01-02T14:00:21Z",
+      "kickoff": "2027-01-02T21:00:00Z"
     }
   },
   "results": {
@@ -8942,7 +8942,11 @@
     "14|Miami": "W",
     "14|Texas Tech": "L",
     "15|Utah": "W",
-    "15|Miami": "L"
+    "15|Miami": "L",
+    "15|Notre Dame": "W",
+    "15|Iowa": "L",
+    "15|Georgia": "W",
+    "15|BYU": "L"
   },
   "scores": {
     "1|Rutgers": -16,
@@ -9536,7 +9540,11 @@
     "14|Miami": 2,
     "14|Texas Tech": -2,
     "15|Utah": 17,
-    "15|Miami": -17
+    "15|Miami": -17,
+    "15|Notre Dame": 13,
+    "15|Iowa": -13,
+    "15|Georgia": 16,
+    "15|BYU": -16
   },
   "playoffs": {
     "$comment": "The College Football Playoff as the committee drew it on Selection Day, seeds one to twelve, kept by hand: bowl games share the playoff's dates, so the feed alone cannot tell a playoff game from one. The refresh job finds each round's games among the pairs this bracket allows.",
@@ -9597,14 +9605,20 @@
       ]
     }
   },
-  "flags": [],
+  "flags": [
+    {
+      "week": 15,
+      "kind": "recommendation",
+      "message": "Recommendation moved in 1 week(s): wk15 Texas"
+    }
+  ],
   "recommendation": {
     "picks": {
       "15": [
-        "Notre Dame"
+        "Texas"
       ]
     },
-    "pathProbability": 0.149345,
+    "pathProbability": 0.190454,
     "frontier": null
   }
 }
